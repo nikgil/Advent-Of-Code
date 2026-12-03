@@ -162,7 +162,7 @@ submit_answer() {
         exit 1;
     fi
     
-    local msg=$(sed -n 's:.*<article>\(.*\)</article>.*:\1:p' <<<"$resp" | sed 's/<[^>]*>//g')
+    local msg=$(tr '\n' ' ' <<<"$resp" | sed -n 's:.*<article>\(.*\)</article>.*:\1:p' | sed 's/<[^>]*>//g')
 
     case "$msg" in
         *"answer too recently"*)        echo "RATE LIMITED: $msg"; exit 2 ;;
