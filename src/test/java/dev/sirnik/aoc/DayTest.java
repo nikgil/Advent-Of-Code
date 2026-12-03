@@ -38,6 +38,6 @@ public abstract class DayTest {
     }
 
     public String getOutput() {
-        return outContent.toString();
+        return outContent.toString().trim();
     }
 }

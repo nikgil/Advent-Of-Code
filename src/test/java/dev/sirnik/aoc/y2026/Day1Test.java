@@ -46,7 +46,7 @@ public class Day1Test extends DayTest {
 
         // Then
         String output = this.getOutput();
-        assertEquals("186276" + System.lineSeparator(), output);
+        assertEquals("186276", output);
     }
 
     @Test 
@@ -83,6 +83,6 @@ public class Day1Test extends DayTest {
 
         // Then
         String output = this.getOutput();
-        assertEquals("193050" + System.lineSeparator(), output);
+        assertEquals("193050", output);
     }
 }
