@@ -180,6 +180,7 @@ shift
 case "$command" in
     new_year)       new_year "$@" ;;
     new_day)        new_day "$@" ;;
+    submit)         submit_answer "$@" ;;
     submit_answer)  submit_answer "$@" ;;
     *)              echo "unknown command: $command" >&2
                     exit 1 ;;
