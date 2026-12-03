@@ -1,0 +1,21 @@
+package dev.sirnik.aoc.y{year};
+
+import dev.sirnik.aoc.Day;
+
+public class Day{day} extends Day {
+
+    public Day{day}() {
+        super({day});
+    }
+    
+    @Override
+    public void solvePart1(String[] input) {
+        // TODO
+    }
+
+    @Override
+    public void solvePart2(String[] input) {
+        // TODO
+    }
+    
+}

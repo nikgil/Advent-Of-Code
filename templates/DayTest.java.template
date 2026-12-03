@@ -1,0 +1,36 @@
+package dev.sirnik.aoc.y{year};
+
+import org.junit.jupiter.api.Test;
+
+import dev.sirnik.aoc.DayTest;
+
+public class Day{day}Test extends DayTest {
+
+    public Day{day}Test() {
+        super(new Day{day}());
+    }
+    
+    @Test 
+    public void runTest1() {
+        // Given
+        String[] input = new String[0];
+
+        // When
+        this.solvePart1(input);
+
+        // Then
+        String output = this.getOutput();
+    }
+
+    @Test 
+    public void runTest2() {
+        // Given
+        String[] input = new String[0];
+
+        // When
+        this.solvePart2(input);
+
+        // Then
+        String output = this.getOutput();
+    }
+}
