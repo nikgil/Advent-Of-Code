@@ -96,7 +96,6 @@ new_day() {
     local test_file="${BASE_DIR}/src/test/${AOC_PATH}/${year_folder}/Day${day}Test.java";
 
     if [[ ! -f $main_file ]]; then
-    #sed "s/{name1}/$name1/g; s/{name2}/$name2/g" input.txt
         sed "s/{year}/$year/g; s/{day}/$day/g"  "${BASE_DIR}/templates/Day.java.template" > $main_file;
         echo "Created main file ${main_file}" >&2;
     fi
