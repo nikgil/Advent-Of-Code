@@ -1,11 +1,19 @@
 package dev.sirnik.aoc;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
+@TestInstance (TestInstance.Lifecycle.PER_CLASS)
 public abstract class DayTest {
     private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
@@ -19,6 +27,9 @@ public abstract class DayTest {
 
     @BeforeEach 
     public void setup() {
+        outContent.reset();
+        errContent.reset();
+        
         System.setOut(new PrintStream(outContent));
         System.setErr(new PrintStream(errContent));
     }
@@ -29,15 +40,26 @@ public abstract class DayTest {
         System.setErr(originalErr);
     }
 
-    public void solvePart1(String[] input) {
-        day.solvePart1(input);
+    @ParameterizedTest(allowZeroInvocations = true)
+    @MethodSource("testCasesForPart1")
+    void testPart1(TestPair testPair) {
+        day.solvePart1(testPair.inputAsArray());
+
+        assertEquals(testPair.targetOutput(), this.getOutput());
     }
 
-    public void solvePart2(String[] input) {
-        day.solvePart2(input);
+    @ParameterizedTest(allowZeroInvocations = true)
+    @MethodSource("testCasesForPart2")
+    void testPart2(TestPair testPair) {
+        day.solvePart2(testPair.inputAsArray());
+
+        assertEquals(testPair.targetOutput(), this.getOutput());
     }
 
-    public String getOutput() {
+    private String getOutput() {
         return outContent.toString().trim();
     }
+
+    public abstract Stream<TestPair> testCasesForPart1();
+    public abstract Stream<TestPair> testCasesForPart2();
 }

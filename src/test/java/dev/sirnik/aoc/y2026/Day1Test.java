@@ -1,21 +1,20 @@
 package dev.sirnik.aoc.y2026;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
 
 import dev.sirnik.aoc.DayTest;
+import dev.sirnik.aoc.TestPair;
 
 public class Day1Test extends DayTest {
 
     public Day1Test() {
         super(new Day1());
     }
-    
-    @Test 
-    public void runTest1() {
-        // Given
-        String input = """
+
+    @Override
+    public Stream<TestPair> testCasesForPart1() {
+        return Stream.of(new TestPair(
+            """
 57
 57
 55
@@ -37,22 +36,15 @@ public class Day1Test extends DayTest {
 43
 43
 76
-        """;
-
-        String[] arr = input.split("\n");
-
-        // When
-        this.solvePart1(arr);
-
-        // Then
-        String output = this.getOutput();
-        assertEquals("186276", output);
+        """,
+        "186276"
+        ));
     }
 
-    @Test 
-    public void runTest2() {
-        // Given
-        String input = """
+    @Override
+    public Stream<TestPair> testCasesForPart2() {
+        return Stream.of(new TestPair(
+            """
 57
 57
 55
@@ -74,15 +66,8 @@ public class Day1Test extends DayTest {
 43
 43
 76
-        """;
-
-        String[] arr = input.split("\n");
-
-        // When
-        this.solvePart2(arr);
-
-        // Then
-        String output = this.getOutput();
-        assertEquals("193050", output);
+        """,
+        "193050"
+        ));
     }
 }
