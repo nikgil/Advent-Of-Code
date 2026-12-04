@@ -6,15 +6,44 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 public class InputUtils {
 
     private InputUtils() {}
 
-    public static int[][] toIntGrid(String[] input) {
-        int[][] grid = new int[input.length][input[0].length()];
+    public static <T1, T2> List<List<T1>> toGenericGrid(T2[][] input, Function<T2, T1> mappingFunction) {
+        List<List<T1>> grid = new ArrayList<>();
+
+        for(int i = 0; i < input.length; i++) {
+            grid.add(new ArrayList<>());
+
+            for(int j = 0; j < input[i].length; j++) {
+                grid.get(i).add(mappingFunction.apply(input[i][j]));
+            }
+        }
+
+        return grid;
+    }
+
+    public static Character[][] toCharGrid(String[] input) {
+        Character[][] grid = new Character[input.length][input[0].length()];
+
+        for(int i = 0; i < grid.length; i++) {
+            for(int j = 0; j < grid[i].length; j++) {
+                grid[i][j] = input[i].charAt(j);
+            }
+        }
+
+        return grid;
+    }
+
+    public static Integer[][] toIntGrid(String[] input) {
+        Integer[][] grid = new Integer[input.length][input[0].length()];
 
         for(int i = 0; i < grid.length; i++) {
             for(int j = 0; j < grid[i].length; j++) {
@@ -25,19 +54,19 @@ public class InputUtils {
         return grid;
     }
 
-    public static boolean isGridSpaceValid(int[] coord, int[][] grid, Optional<BiPredicate<int[], int[][]>> otherConditions) {
-        int i = coord[0];
-        int j = coord[1];
+    public static <T> ValidMove isGridSpaceValid(int[] coord, T[][] grid, Optional<BiPredicate<int[], T[][]>> otherConditions) {
+        int x = coord[0];
+        int y = coord[1];
 
-        if(i < 0 || i >= grid.length) {
-            return false;
+        if(y < 0 || y >= grid.length) {
+            return ValidMove.Y_OOB;
         }
 
-        if(j < 0 || j >= grid[i].length) {
-            return false;
+        if(x < 0 || x >= grid[y].length) {
+            return ValidMove.X_OOB;
         }
 
-        return otherConditions.orElse((var1, var2) -> true).test(coord, grid);
+        return otherConditions.orElse((var1, var2) -> true).test(coord, grid) ? ValidMove.VALID : ValidMove.FAILS_PREDICATE;
     }
 
     public static String[] parseDateFile(int year, int date) throws IOException {
