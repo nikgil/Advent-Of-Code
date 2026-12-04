@@ -14,20 +14,18 @@ public class Day2Test extends DayTest {
     @Override
     public Stream<TestPair> testCasesForPart1() {
         return Stream.of(
-            new TestPair("obbvb", "16"),
-            new TestPair("roygbv", "11"),
-            new TestPair("vbgyor", "30"),
-            new TestPair("vvvvvv", "35")
-        );
+                new TestPair("obbvb", "16"),
+                new TestPair("roygbv", "11"),
+                new TestPair("vbgyor", "30"),
+                new TestPair("vvvvvv", "35"));
     }
 
     @Override
     public Stream<TestPair> testCasesForPart2() {
         return Stream.of(
-            new TestPair("rybryb", "32"),
-            new TestPair("vrvbvg", "33"),
-            new TestPair("groovyyoyo", "55"),
-            new TestPair("roygbvroygbvroygbv", "103")
-        );
+                new TestPair("rybryb", "32"),
+                new TestPair("vrvbvg", "33"),
+                new TestPair("groovyyoyo", "55"),
+                new TestPair("roygbvroygbvroygbv", "103"));
     }
 }

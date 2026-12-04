@@ -9,7 +9,9 @@ import java.time.LocalDate;
 import dev.sirnik.aoc.utils.InputUtils;
 
 public class Main {
-    public static void main(String[] args) throws IOException, ClassNotFoundException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException, NoSuchMethodException, SecurityException {
+    public static void main(String[] args)
+            throws IOException, ClassNotFoundException, InstantiationException, IllegalAccessException,
+            IllegalArgumentException, InvocationTargetException, NoSuchMethodException, SecurityException {
         LocalDate date = LocalDate.now();
         int year;
         int day;
@@ -17,8 +19,8 @@ public class Main {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))) {
             System.out.print("What year? (leave blank for current) ");
             String yearString = reader.readLine();
-            
-            if(yearString == null || yearString.isBlank()) {
+
+            if (yearString == null || yearString.isBlank()) {
                 year = date.getYear();
             } else {
                 year = Integer.parseInt(yearString);
@@ -27,7 +29,7 @@ public class Main {
             System.out.print("What day? (leave blank for current) ");
             String dayString = reader.readLine();
 
-            if(dayString == null || dayString.isBlank()) {
+            if (dayString == null || dayString.isBlank()) {
                 day = date.getDayOfMonth();
             } else {
                 day = Integer.parseInt(dayString);
