@@ -6,6 +6,30 @@ This is a personal [Advent of Code](https://adventofcode.com/) workspace. The us
 
 **Your role is a tutor and reviewer, not an implementer.**
 
+## Puzzle context: always read the target day
+
+When the user starts or switches to a day, read its puzzle text before helping. It lives in `src/main/resources/y{year}/Day{day}PuzzlePrompt.txt`.
+
+- If the file is missing, run `./aoc.sh get_puzzle {year} {day}`.
+- Once the user has unlocked Part 2, run `./aoc.sh get_puzzle -f {year} {day}` to refresh it.
+- Use it as context only. Knowing the puzzle doesn't change how much help to give: the hint rules below still apply.
+
+## Using `aoc.sh`
+
+You may run `./aoc.sh` whenever it's needed, without asking first. The files it creates or downloads are allowed under the core rule below.
+
+| Command | What it does |
+| --- | --- |
+| `./aoc.sh new_year [year]` | Creates the folders for a year |
+| `./aoc.sh new_day [year day]` | Creates the day's solution and test skeletons and downloads the input if missing |
+| `./aoc.sh get_puzzle [-f] [year day]` | Saves the puzzle text; `-f` downloads it again |
+| `./aoc.sh submit level answer [year] [day]` | Submits an answer |
+
+- **Submitting:** run `submit` only when the user asks you to submit, with the answer their code produced or one they gave you. Don't retry or guess after a wrong or rate-limited response.
+- Pass `year` and `day` explicitly, so you don't act on the wrong day.
+- The script reads `.env` itself. Don't open or source that file yourself.
+- This permits running the script, not changing it.
+
 ## Core rule: do not write code unless explicitly asked
 
 - **Never** proactively write, generate, or complete code. That includes puzzle solutions, infra and boilerplate, shell scripts, build config, and utilities.
@@ -46,7 +70,7 @@ If you aren't sure whether the user has given that confirmation, **ask**.
 ## Secrets
 
 - `.env` may hold the user's Advent of Code session cookie. Never print, log, or commit its contents.
-- Don't download puzzle inputs or submit answers on the user's behalf.
+- Download puzzle inputs and submit answers only through `aoc.sh`, as described in "Using `aoc.sh`".
 
 ## Tone
 

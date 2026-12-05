@@ -115,6 +115,92 @@ new_day() {
     fi
 }
 
+get_puzzle() {
+    local usage="usage: aoc.sh get_puzzle [-f] [year day]";
+    local force=0;
+    local args=();
+    local arg;
+
+    for arg in "$@"; do
+        case "$arg" in
+            -f) force=1 ;;
+            -*) echo "$usage" >&2; exit 1 ;;
+            *)  args+=("$arg") ;;
+        esac
+    done
+
+    if [[ "${#args[@]}" -ne 0 && "${#args[@]}" -ne 2 ]]; then
+        echo "$usage" >&2;
+        exit 1;
+    fi
+
+    local year="${args[0]:-${CURRENT_YEAR:-$(date +%Y)}}";
+    local day="${args[1]:-$(date +%-d)}";
+
+    if [[ ! "$year" =~ ^20[0-9]{2}$ ]]; then
+        echo "year must be a four digit year, got: $year" >&2;
+        exit 1;
+    fi
+
+    if [[ ! "$day" =~ ^([1-9]|1[0-9]|2[0-5])$ ]]; then
+        echo "day must be a number from 1 to 25, got: $day" >&2;
+        exit 1;
+    fi
+
+    local resources_dir="${BASE_DIR}/src/main/resources/y${year}";
+    local target_file="${resources_dir}/Day${day}PuzzlePrompt.txt";
+
+    if [[ -s "$target_file" && "$force" -eq 0 ]]; then
+        echo "Puzzle already saved in ${target_file} (use -f to download again)";
+        return 0;
+    fi
+
+    if [[ -z "$API_KEY" ]]; then
+        echo "You need to supply your AOC key to retrieve the puzzle" >&2;
+        exit 1;
+    fi
+
+    local url="https://adventofcode.com/${year}/day/${day}";
+    local page;
+
+    if ! page=$(curl --fail --silent --show-error \
+            --cookie "session=$API_KEY" \
+            "${url}"); then
+        echo "Failed to download puzzle from ${url}" >&2;
+        exit 1;
+    fi
+
+    # keep only the <article> blocks (one per unlocked part) and turn them into plain text
+    local text;
+    text=$(awk '
+        /<article/ { in_article = 1 }
+        in_article {
+            line = $0
+            gsub(/<\/h2>/, "\n\n", line)
+            gsub(/<li>/, "- ", line)
+            gsub(/<[^>]*>/, "", line)
+            gsub(/&lt;/, "<", line)
+            gsub(/&gt;/, ">", line)
+            gsub(/&quot;/, "\"", line)
+            gsub(/&apos;/, "\047", line)
+            gsub(/&amp;/, "\\&", line)
+            print line
+        }
+        /<\/article>/ { in_article = 0; print "" }
+    ' <<<"$page");
+
+    # leave any existing file untouched if the page had nothing usable
+    if [[ -z "$text" ]]; then
+        echo "No puzzle text found at ${url}" >&2;
+        exit 1;
+    fi
+
+    mkdir -p "$resources_dir";
+    printf '%s\n' "$text" > "$target_file";
+
+    echo "Saved puzzle from ${url} to ${target_file}";
+}
+
 submit_answer() {
     local level="${1}"
     local answer="${2}"
@@ -179,6 +265,7 @@ shift
 case "$command" in
     new_year)       new_year "$@" ;;
     new_day)        new_day "$@" ;;
+    get_puzzle)     get_puzzle "$@" ;;
     submit)         submit_answer "$@" ;;
     submit_answer)  submit_answer "$@" ;;
     *)              echo "unknown command: $command" >&2

@@ -1,8 +1,9 @@
 package dev.sirnik.aoc.y{year};
 
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
 
 import dev.sirnik.aoc.DayTest;
+import dev.sirnik.aoc.TestPair;
 
 public class Day{day}Test extends DayTest {
 
@@ -10,27 +11,17 @@ public class Day{day}Test extends DayTest {
         super(new Day{day}());
     }
     
-    @Test 
-    public void runTest1() {
-        // Given
-        String[] input = new String[0];
-
-        // When
-        this.solvePart1(input);
-
-        // Then
-        String output = this.getOutput();
+    @Override
+    public Stream<TestPair> testCasesForPart1() {
+        return Stream.of(
+            new TestPair("prompt", "answer")
+        );
     }
 
-    @Test 
-    public void runTest2() {
-        // Given
-        String[] input = new String[0];
-
-        // When
-        this.solvePart2(input);
-
-        // Then
-        String output = this.getOutput();
+    @Override
+    public Stream<TestPair> testCasesForPart2() {
+        return Stream.of(
+            new TestPair("prompt", "answer")
+        );
     }
 }
