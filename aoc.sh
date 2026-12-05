@@ -258,6 +258,134 @@ submit_answer() {
     esac
 }
 
+# prints the days of a year that have both a solution and an input, e.g. 1,2,10
+solved_days() {
+    local year="$1";
+    local file day;
+
+    for file in "${BASE_DIR}/src/main/${AOC_PATH}/y${year}"/Day*.java; do
+        day="${file##*/Day}";
+        day="${day%.java}";
+
+        if [[ ! "$day" =~ ^[0-9]+$ ]]; then
+            continue;
+        fi
+
+        if [[ ! -s "${BASE_DIR}/src/main/resources/y${year}/Day${day}.txt" ]]; then
+            echo "Skipping ${year} day ${day}: no input" >&2;
+            continue;
+        fi
+
+        echo "$day";
+    done | sort -n | paste -sd, -
+}
+
+profile() {
+    local usage="usage: aoc.sh profile [year [day [part]]] [-- jmh options]";
+    local args=();
+
+    # everything before -- is ours, everything after it goes to JMH
+    while [[ "$#" -gt 0 && "$1" != "--" ]]; do
+        args+=("$1");
+        shift;
+    done
+
+    if [[ "$1" == "--" ]]; then
+        shift;
+    fi
+
+    if [[ "${#args[@]}" -gt 3 ]]; then
+        echo "$usage" >&2;
+        exit 1;
+    fi
+
+    local year="${args[0]}";
+    local day="${args[1]}";
+    local part="${args[2]}";
+
+    if [[ "${#args[@]}" -ge 1 && ! "$year" =~ ^20[0-9]{2}$ ]]; then
+        echo "year must be a four digit year, got: $year" >&2;
+        exit 1;
+    fi
+
+    if [[ "${#args[@]}" -ge 2 && ! "$day" =~ ^([1-9]|1[0-9]|2[0-5])$ ]]; then
+        echo "day must be a number from 1 to 25, got: $day" >&2;
+        exit 1;
+    fi
+
+    if [[ "${#args[@]}" -eq 3 && ! "$part" =~ ^[12]$ ]]; then
+        echo "part must be 1 or 2, got: $part" >&2;
+        exit 1;
+    fi
+
+    local years=();
+    local dir;
+
+    if [[ -n "$year" ]]; then
+        years=("$year");
+    else
+        for dir in "${BASE_DIR}/src/main/${AOC_PATH}"/y20[0-9][0-9]; do
+            years+=("${dir##*/y}");
+        done
+    fi
+
+    # one "year:days" entry per JMH run, so we never ask for a day that doesn't exist
+    local runs=();
+    local y days;
+
+    for y in "${years[@]}"; do
+        if [[ -n "$day" ]]; then
+            if [[ ! -f "${BASE_DIR}/src/main/${AOC_PATH}/y${y}/Day${day}.java" ]]; then
+                echo "No solution for ${y} day ${day}" >&2;
+                exit 1;
+            fi
+
+            if [[ ! -s "${BASE_DIR}/src/main/resources/y${y}/Day${day}.txt" ]]; then
+                echo "No input for ${y} day ${day}" >&2;
+                exit 1;
+            fi
+
+            days="$day";
+        else
+            days=$(solved_days "$y");
+        fi
+
+        if [[ -n "$days" ]]; then
+            runs+=("${y}:${days}");
+        fi
+    done
+
+    if [[ "${#runs[@]}" -eq 0 ]]; then
+        echo "Nothing to profile" >&2;
+        exit 1;
+    fi
+
+    local classpath_file="${BASE_DIR}/target/classpath.txt";
+
+    if ! mvn -q -f "${BASE_DIR}/pom.xml" clean compile dependency:build-classpath \
+            -Dmdep.includeScope=runtime \
+            -Dmdep.outputFile="${classpath_file}"; then
+        echo "Build failed" >&2;
+        exit 1;
+    fi
+
+    local classpath="${BASE_DIR}/target/classes:$(cat "${classpath_file}")";
+    local filter="DayBenchmark\.runPart${part:-[12]}\$";
+    local run;
+
+    for run in "${runs[@]}"; do
+        if ! java -cp "${classpath}" org.openjdk.jmh.Main "${filter}" \
+                -p "year=${run%%:*}" \
+                -p "day=${run#*:}" \
+                -foe true \
+                -prof gc \
+                "$@"; then
+            echo "Benchmark failed" >&2;
+            exit 1;
+        fi
+    done
+}
+
 # parsing and executing
 command="$1"
 shift
@@ -268,6 +396,7 @@ case "$command" in
     get_puzzle)     get_puzzle "$@" ;;
     submit)         submit_answer "$@" ;;
     submit_answer)  submit_answer "$@" ;;
-    *)              echo "unknown command: $command" >&2
+    profile)        profile "$@" ;;
+    *)             echo "unknown command: $command" >&2
                     exit 1 ;;
 esac

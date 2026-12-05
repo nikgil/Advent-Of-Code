@@ -5,12 +5,15 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+
+import dev.sirnik.aoc.Day;
 
 public class InputUtils {
 
@@ -83,5 +86,13 @@ public class InputUtils {
             BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
             return reader.lines().toArray(String[]::new);
         }
+    }
+
+    public static Day getDayDynamically(int year, int day)
+            throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
+            NoSuchMethodException, SecurityException, ClassNotFoundException {
+        Class<? extends Day> dayClass = Class.forName(String.format("dev.sirnik.aoc.y%d.Day%d", year, day))
+                .asSubclass(Day.class);
+        return dayClass.getDeclaredConstructor().newInstance();
     }
 }

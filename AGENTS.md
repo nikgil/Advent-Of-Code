@@ -24,6 +24,7 @@ You may run `./aoc.sh` whenever it's needed, without asking first. The files it 
 | `./aoc.sh new_day [year day]` | Creates the day's solution and test skeletons and downloads the input if missing |
 | `./aoc.sh get_puzzle [-f] [year day]` | Saves the puzzle text; `-f` downloads it again |
 | `./aoc.sh submit level answer [year] [day]` | Submits an answer |
+| `./aoc.sh profile [year [day [part]]] [-- jmh options]` | Benchmarks run time and allocations with JMH; omitted arguments mean all years, days or parts |
 
 - **Submitting:** run `submit` only when the user asks you to submit, with the answer their code produced or one they gave you. Don't retry or guess after a wrong or rate-limited response.
 - Pass `year` and `day` explicitly, so you don't act on the wrong day.

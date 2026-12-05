@@ -36,8 +36,7 @@ public class Main {
             }
         }
 
-        Class dayClass = Class.forName(String.format("dev.sirnik.aoc.y%d.Day%d", year, day));
-        Day aocDay = (Day) dayClass.getDeclaredConstructor().newInstance();
+        Day aocDay = InputUtils.getDayDynamically(year, day);
 
         String[] input = InputUtils.parseDateFile(year, day);
 
