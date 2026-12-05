@@ -7,6 +7,9 @@ Right now it is spready between a number of repos. This will be consolidated to 
 - [2019](https://github.com/nikgil/Advent-of-Code-2019)
 - [2018](https://github.com/nikgil/advent-2018)
 
+## Advent of Code Runs
+All runs, comments, profiling can be found [here](https://nikgil.github.io/Advent-Of-Code/).
+
 ## AI Disclosure
 You will see an [AGENTS.md](./AGENTS.md) file located here. I use AI for the following use cases:
 - Updating pom.xml
