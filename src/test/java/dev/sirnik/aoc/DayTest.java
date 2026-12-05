@@ -3,7 +3,6 @@ package dev.sirnik.aoc;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.PrintStream;
 import java.util.stream.Stream;
 
@@ -13,7 +12,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-@TestInstance (TestInstance.Lifecycle.PER_CLASS)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public abstract class DayTest {
     private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
     private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
@@ -25,16 +24,16 @@ public abstract class DayTest {
         this.day = day;
     }
 
-    @BeforeEach 
+    @BeforeEach
     public void setup() {
         outContent.reset();
         errContent.reset();
-        
+
         System.setOut(new PrintStream(outContent));
         System.setErr(new PrintStream(errContent));
     }
 
-    @AfterEach 
+    @AfterEach
     public void tearDown() {
         System.setOut(originalOut);
         System.setErr(originalErr);
@@ -61,5 +60,6 @@ public abstract class DayTest {
     }
 
     public abstract Stream<TestPair> testCasesForPart1();
+
     public abstract Stream<TestPair> testCasesForPart2();
 }
