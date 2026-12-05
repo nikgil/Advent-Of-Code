@@ -1,6 +1,5 @@
 package dev.sirnik.aoc.y2026;
 
-import java.lang.foreign.Linker.Option;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 

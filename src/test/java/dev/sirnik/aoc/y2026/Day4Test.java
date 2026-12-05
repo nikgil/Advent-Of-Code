@@ -27,7 +27,21 @@ public class Day4Test extends DayTest {
     @Override
     public Stream<TestPair> testCasesForPart2() {
         return Stream.of(
-        // new TestPair("prompt", "answer")
-        );
+                new TestPair("""
+                        rro??
+                        ?g
+                        ?g???
+                        ??r?????
+                        ??g?
+                        ??
+                        yy?v?o
+                        ???v
+                        b?g??
+                        ?y??v?or
+                        ????r?o
+                        ??
+                        ?????
+                        ?r??v?r
+                        """, "16"));
     }
 }
