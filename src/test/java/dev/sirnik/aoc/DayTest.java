@@ -59,6 +59,10 @@ public abstract class DayTest {
         return outContent.toString().trim();
     }
 
+    public Day getDay() {
+        return day;
+    }
+
     public abstract Stream<TestPair> testCasesForPart1();
 
     public abstract Stream<TestPair> testCasesForPart2();
