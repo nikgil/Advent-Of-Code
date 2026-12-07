@@ -20,7 +20,10 @@ public class InputUtils {
     private InputUtils() {
     }
 
-    public static <T1, T2> List<List<T1>> toGenericGrid(T2[][] input, Function<T2, T1> mappingFunction) {
+    public static <T1, T2> List<List<T1>> toGenericGrid(
+        T2[][] input,
+        Function<T2, T1> mappingFunction
+    ) {
         List<List<T1>> grid = new ArrayList<>();
 
         for (int i = 0; i < input.length; i++) {
@@ -58,8 +61,11 @@ public class InputUtils {
         return grid;
     }
 
-    public static <T> ValidMove isGridSpaceValid(int[] coord, T[][] grid,
-            Optional<BiPredicate<int[], T[][]>> otherConditions) {
+    public static <T> ValidMove isGridSpaceValid(
+        int[] coord,
+        T[][] grid,
+        Optional<BiPredicate<int[], T[][]>> otherConditions
+    ) {
         int x = coord[0];
         int y = coord[1];
 
@@ -71,11 +77,20 @@ public class InputUtils {
             return ValidMove.X_OOB;
         }
 
-        return otherConditions.orElse((var1, var2) -> true).test(coord, grid) ? ValidMove.VALID
+        return otherConditions
+            .orElse(
+                (
+                    var1,
+                    var2) -> true
+            )
+            .test(coord, grid) ? ValidMove.VALID
                 : ValidMove.FAILS_PREDICATE;
     }
 
-    public static String[] parseDateFile(int year, int date) throws IOException {
+    public static String[] parseDateFile(
+        int year,
+        int date
+    ) throws IOException {
         String path = String.format("/y%d/Day%d.txt", year, date);
 
         try (InputStream stream = InputUtils.class.getResourceAsStream(path)) {
@@ -83,16 +98,26 @@ public class InputUtils {
                 throw new FileNotFoundException("Resource not found: " + path);
             }
 
-            BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            BufferedReader reader = new BufferedReader(
+                new InputStreamReader(
+                    stream,
+                    StandardCharsets.UTF_8
+                )
+            );
             return reader.lines().toArray(String[]::new);
         }
     }
 
-    public static Day getDayDynamically(int year, int day)
-            throws InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException,
-            NoSuchMethodException, SecurityException, ClassNotFoundException {
-        Class<? extends Day> dayClass = Class.forName(String.format("dev.sirnik.aoc.y%d.Day%d", year, day))
-                .asSubclass(Day.class);
+    public static Day getDayDynamically(
+        int year,
+        int day
+    )
+        throws InstantiationException, IllegalAccessException,
+        IllegalArgumentException, InvocationTargetException,
+        NoSuchMethodException, SecurityException, ClassNotFoundException {
+        Class<? extends Day> dayClass = Class
+            .forName(String.format("dev.sirnik.aoc.y%d.Day%d", year, day))
+            .asSubclass(Day.class);
         return dayClass.getDeclaredConstructor().newInstance();
     }
 }

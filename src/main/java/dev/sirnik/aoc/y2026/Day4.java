@@ -40,7 +40,10 @@ public class Day4 extends Day {
         return -1;
     }
 
-    private boolean isValid(int size, String haystack) {
+    private boolean isValid(
+        int size,
+        String haystack
+    ) {
         Character[] arr = new Character[size];
 
         for (int i = 0; i < haystack.length(); i++) {

@@ -15,13 +15,15 @@ public class Day2 extends Day {
     public void solvePart1(String[] input) {
         String val = input[0];
         long sum = 0L;
-        Map<Character, Long> map = Map.of(
+        Map<Character, Long> map = Map
+            .of(
                 'r', 0L,
                 'o', 1L,
                 'y', 2L,
                 'g', 3L,
                 'b', 4L,
-                'v', 5L);
+                'v', 5L
+            );
 
         long prev = 0;
         for (char c : val.toCharArray()) {
@@ -43,13 +45,15 @@ public class Day2 extends Day {
     public void solvePart2(String[] input) {
         String val = input[0];
         long sum = 0L;
-        Map<Character, Long> map = Map.of(
+        Map<Character, Long> map = Map
+            .of(
                 'r', 0L,
                 'o', 1L,
                 'y', 2L,
                 'g', 3L,
                 'b', 4L,
-                'v', 5L);
+                'v', 5L
+            );
 
         Map<Character, Long> counts = new HashMap<>();
 

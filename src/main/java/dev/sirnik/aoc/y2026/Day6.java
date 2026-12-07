@@ -19,10 +19,21 @@ public class Day6 extends Day {
 
     // Part 2 values
     private int targetID = 2026;
-    private Map<Integer, Coordinate> coords = Map.of(
-            1, new Coordinate(47, 30),
-            2, new Coordinate(29, 59),
-            3, new Coordinate(56, 35));
+    private Map<Integer, Coordinate> coords = Map
+        .of(
+            1, new Coordinate(
+                47,
+                30
+            ),
+            2, new Coordinate(
+                29,
+                59
+            ),
+            3, new Coordinate(
+                56,
+                35
+            )
+        );
 
     public Day6() {
         super(6);
@@ -54,9 +65,13 @@ public class Day6 extends Day {
             distanceMaps.add(distanceMap(corner));
         }
 
-        for (Map.Entry<Node<Integer>, Integer> node : distanceMaps.get(0).entrySet()) {
-            boolean sameDistOne = distanceMaps.get(1).get(node.getKey()) == node.getValue();
-            boolean sameDistTwo = distanceMaps.get(2).get(node.getKey()) == node.getValue();
+        for (Map.Entry<Node<Integer>, Integer> node : distanceMaps
+            .get(0)
+            .entrySet()) {
+            boolean sameDistOne = distanceMaps.get(1).get(node.getKey()) == node
+                .getValue();
+            boolean sameDistTwo = distanceMaps.get(2).get(node.getKey()) == node
+                .getValue();
 
             if (sameDistOne && sameDistTwo) {
                 System.out.println(node.getKey().val);
@@ -108,26 +123,42 @@ public class Day6 extends Day {
         int x = coords.get(1).x() - oneCoord.x();
         int y = coords.get(1).y() - oneCoord.y();
 
-        Coordinate newTargetCoordinate = grid.getCoordinate(nodeMap.get(targetID)).addVector(x, y);
+        Coordinate newTargetCoordinate = grid
+            .getCoordinate(nodeMap.get(targetID))
+            .addVector(x, y);
 
-        System.out.println(newTargetCoordinate.x() + "," + newTargetCoordinate.y());
+        System.out
+            .println(newTargetCoordinate.x() + "," + newTargetCoordinate.y());
     }
 
-    private void flipForParity(Map<Integer, Node<Integer>> nodeMap, GenericGrid<Node<Integer>> grid) {
+    private void flipForParity(
+        Map<Integer, Node<Integer>> nodeMap,
+        GenericGrid<Node<Integer>> grid
+    ) {
         Node<Integer> gridOne = nodeMap.get(1);
         Node<Integer> gridTwo = nodeMap.get(2);
 
         int[] magnitudeOneToTwo = coords.get(1).getDelta(coords.get(2));
-        int[] magnitudeOneToTwoGrid = grid.getCoordinate(gridOne).getDelta(grid.getCoordinate(gridTwo));
+        int[] magnitudeOneToTwoGrid = grid
+            .getCoordinate(gridOne)
+            .getDelta(grid.getCoordinate(gridTwo));
 
-        while (Math.abs(magnitudeOneToTwo[0]) != Math.abs(magnitudeOneToTwoGrid[0])
-                || Math.abs(magnitudeOneToTwo[1]) != Math.abs(magnitudeOneToTwoGrid[1])) {
+        while (Math.abs(magnitudeOneToTwo[0]) != Math
+            .abs(magnitudeOneToTwoGrid[0])
+            || Math.abs(magnitudeOneToTwo[1]) != Math
+                .abs(magnitudeOneToTwoGrid[1])) {
             grid.rotate();
-            magnitudeOneToTwoGrid = grid.getCoordinate(gridOne).getDelta(grid.getCoordinate(gridTwo));
+            magnitudeOneToTwoGrid = grid
+                .getCoordinate(gridOne)
+                .getDelta(grid.getCoordinate(gridTwo));
         }
 
-        Direction[] oneToTwo = coords.get(1).getRelativeDirection(coords.get(2));
-        Direction[] gridOneToTwo = grid.getCoordinate(gridOne).getRelativeDirection(grid.getCoordinate(gridTwo));
+        Direction[] oneToTwo = coords
+            .get(1)
+            .getRelativeDirection(coords.get(2));
+        Direction[] gridOneToTwo = grid
+            .getCoordinate(gridOne)
+            .getRelativeDirection(grid.getCoordinate(gridTwo));
 
         if (oneToTwo[0] != gridOneToTwo[0]) {
             grid.flipHorizontal();
@@ -138,8 +169,13 @@ public class Day6 extends Day {
         }
     }
 
-    private Node<Integer> populateRow(Node<Integer> start, GenericGrid<Node<Integer>> grid, int dx, int dy,
-            boolean ignoreNeighbourCount) {
+    private Node<Integer> populateRow(
+        Node<Integer> start,
+        GenericGrid<Node<Integer>> grid,
+        int dx,
+        int dy,
+        boolean ignoreNeighbourCount
+    ) {
         int edgeCount = start.adjacentNodes.size();
         Node<Integer> runner = start;
         boolean found = true;
@@ -156,12 +192,14 @@ public class Day6 extends Day {
 
             for (Node<Integer> n : runner.adjacentNodes) {
                 boolean passesNeighbourCheck = ignoreNeighbourCount
-                        || (n.adjacentNodes.contains(grid.get(startX, startY - 1)));
-                if (n.adjacentNodes.size() == edgeCount + 1 && grid.getCoordinate(n) == null && passesNeighbourCheck) {
+                    || (n.adjacentNodes.contains(grid.get(startX, startY - 1)));
+                if (n.adjacentNodes.size() == edgeCount + 1
+                    && grid.getCoordinate(n) == null && passesNeighbourCheck) {
                     runner = n;
                     found = true;
                     break;
-                } else if (n.adjacentNodes.size() == edgeCount && grid.getCoordinate(n) == null) {
+                } else if (n.adjacentNodes.size() == edgeCount
+                    && grid.getCoordinate(n) == null) {
                     grid.insert(n, startX, startY);
                     return n;
                 }
@@ -199,16 +237,20 @@ public class Day6 extends Day {
         return map;
     }
 
-    private Node<Integer> parseNodeString(String in,
-            Map<Integer, Node<Integer>> existingNodes) {
+    private Node<Integer> parseNodeString(
+        String in,
+        Map<Integer, Node<Integer>> existingNodes
+    ) {
         int dashIdx = in.indexOf("-");
         int lightId = Integer.parseInt(in.substring(0, dashIdx));
 
-        Node<Integer> node = existingNodes.computeIfAbsent(lightId, val -> new Node<>(lightId));
+        Node<Integer> node = existingNodes
+            .computeIfAbsent(lightId, val -> new Node<>(lightId));
 
         for (String s : in.substring(dashIdx + 1).split(",")) {
             int otherId = Integer.parseInt(s);
-            Node<Integer> partner = existingNodes.computeIfAbsent(otherId, val -> new Node<>(otherId));
+            Node<Integer> partner = existingNodes
+                .computeIfAbsent(otherId, val -> new Node<>(otherId));
 
             partner.adjacentNodes.add(node);
             node.adjacentNodes.add(partner);

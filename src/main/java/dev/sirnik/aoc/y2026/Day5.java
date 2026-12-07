@@ -45,7 +45,11 @@ public class Day5 extends Day {
         System.out.println(sum);
     }
 
-    private void getSum2(long sum, String[] inputs, Set<Long> set) {
+    private void getSum2(
+        long sum,
+        String[] inputs,
+        Set<Long> set
+    ) {
         set.add(sum);
         for (String s : inputs) {
             long patternUsed = runExecution(s, sum);
@@ -58,7 +62,12 @@ public class Day5 extends Day {
         }
     }
 
-    private void getSum(long sum, int maxInstructions, String[] inputs, Set<Long> set) {
+    private void getSum(
+        long sum,
+        int maxInstructions,
+        String[] inputs,
+        Set<Long> set
+    ) {
         if (maxInstructions == 0) {
             set.add(sum);
             return;
@@ -70,8 +79,12 @@ public class Day5 extends Day {
         }
     }
 
-    private long runExecution(String input, long num) {
-        Pattern convertPattern = Pattern.compile("\\[(?<from>\\d+)->(?<to>\\d+)\\]");
+    private long runExecution(
+        String input,
+        long num
+    ) {
+        Pattern convertPattern = Pattern
+            .compile("\\[(?<from>\\d+)->(?<to>\\d+)\\]");
         Pattern multPattern = Pattern.compile("\\[\\*(?<to>\\d+)\\]");
         Pattern divPattern = Pattern.compile("\\[/(?<to>\\d+)\\]");
         Pattern appendPattern = Pattern.compile("\\[(?<to>\\d+)\\]");
@@ -86,8 +99,10 @@ public class Day5 extends Day {
         } else if (input.equals("[bksp]")) {
             return backspace(num);
         } else if (convertMatcher.matches()) {
-            return convert(num, Long.parseLong(convertMatcher.group("from")),
-                    Long.parseLong(convertMatcher.group("to")));
+            return convert(
+                num, Long.parseLong(convertMatcher.group("from")),
+                Long.parseLong(convertMatcher.group("to"))
+            );
         } else if (multMatcher.matches()) {
             return mult(num, Long.parseLong(multMatcher.group("to")));
         } else if (divMatcher.matches()) {
@@ -100,26 +115,42 @@ public class Day5 extends Day {
     }
 
     // [num]
-    private long append(long acc, long newNum) {
+    private long append(
+        long acc,
+        long newNum
+    ) {
         acc *= 10;
         return acc + newNum;
     }
 
     // [*num]
-    private long mult(long acc, long newNum) {
+    private long mult(
+        long acc,
+        long newNum
+    ) {
         return acc * newNum;
     }
 
     // [/num]
-    private long div(long acc, long newNum) {
+    private long div(
+        long acc,
+        long newNum
+    ) {
         return acc / newNum;
     }
 
     // [num1->num2]
-    private long convert(long acc, long fromNum, long toNum) {
+    private long convert(
+        long acc,
+        long fromNum,
+        long toNum
+    ) {
         String numString = Long.toString(acc);
 
-        numString = numString.replaceAll(String.format("%d", fromNum), String.format("%d", toNum));
+        numString = numString
+            .replaceAll(
+                String.format("%d", fromNum), String.format("%d", toNum)
+            );
 
         return Long.parseLong(numString);
     }

@@ -59,7 +59,11 @@ public class Day2 extends Day {
         System.out.println(totalSum);
     }
 
-    private long getCount(long from, long to, boolean countUp) {
+    private long getCount(
+        long from,
+        long to,
+        boolean countUp
+    ) {
         long sum = 0L;
 
         for (long itr = from; itr <= to; itr++) {

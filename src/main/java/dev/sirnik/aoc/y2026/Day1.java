@@ -17,9 +17,14 @@ public class Day1 extends Day {
     public void solvePart1(String[] input) {
         Map<Integer, Long> counts = new HashMap<>();
         Queue<Integer> queue = new PriorityQueue<>(
-                (a, b) -> Long.compare(
+            (
+                a,
+                b) -> Long
+                    .compare(
                         counts.getOrDefault(b, 0L),
-                        counts.getOrDefault(a, 0L)));
+                        counts.getOrDefault(a, 0L)
+                    )
+        );
 
         for (String s : input) {
             int num = Integer.parseInt(s);
@@ -44,9 +49,14 @@ public class Day1 extends Day {
     public void solvePart2(String[] input) {
         Map<Integer, Long> counts = new HashMap<>();
         Queue<Integer> queue = new PriorityQueue<>(
-                (a, b) -> Long.compare(
+            (
+                a,
+                b) -> Long
+                    .compare(
                         counts.getOrDefault(a, 0L),
-                        counts.getOrDefault(b, 0L)));
+                        counts.getOrDefault(b, 0L)
+                    )
+        );
 
         for (String s : input) {
             int num = Integer.parseInt(s);

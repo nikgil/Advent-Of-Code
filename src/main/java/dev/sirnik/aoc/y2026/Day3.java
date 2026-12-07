@@ -34,7 +34,9 @@ public class Day3 extends Day {
 
     @Override
     public void solvePart2(String[] input) {
-        BiPredicate<int[], Character[][]> predicate = (pos, map) -> map[pos[1]][pos[0]] == '#';
+        BiPredicate<int[], Character[][]> predicate = (
+            pos,
+            map) -> map[pos[1]][pos[0]] == '#';
         Character[][] grid = InputUtils.toCharGrid(input);
         long totalSum = 0L;
 
@@ -57,10 +59,16 @@ public class Day3 extends Day {
                         int y3 = y1 + vector[0];
                         int y4 = y2 + vector[0];
 
-                        if (InputUtils.isGridSpaceValid(new int[] { x3, y3 }, grid,
-                                Optional.of(predicate)) == ValidMove.VALID
-                                && InputUtils.isGridSpaceValid(new int[] { x4, y4 }, grid,
-                                        Optional.of(predicate)) == ValidMove.VALID) {
+                        if (InputUtils
+                            .isGridSpaceValid(
+                                new int[] { x3, y3 }, grid,
+                                Optional.of(predicate)
+                            ) == ValidMove.VALID
+                            && InputUtils
+                                .isGridSpaceValid(
+                                    new int[] { x4, y4 }, grid,
+                                    Optional.of(predicate)
+                                ) == ValidMove.VALID) {
                             totalSum++;
                         }
 
@@ -72,12 +80,23 @@ public class Day3 extends Day {
         System.out.println(totalSum);
     }
 
-    private int[] getVector(int x1, int y1, int x2, int y2) {
+    private int[] getVector(
+        int x1,
+        int y1,
+        int x2,
+        int y2
+    ) {
         return new int[] { Math.abs(x2 - x1), Math.abs(y2 - y1) };
     }
 
-    private long calculate(Character[][] grid, int x, int y) {
-        BiPredicate<int[], Character[][]> predicate = (pos, map) -> map[pos[1]][pos[0]] == '#';
+    private long calculate(
+        Character[][] grid,
+        int x,
+        int y
+    ) {
+        BiPredicate<int[], Character[][]> predicate = (
+            pos,
+            map) -> map[pos[1]][pos[0]] == '#';
 
         long sum = 0L;
         int[] right = new int[] { x, y + 1 };
@@ -86,13 +105,16 @@ public class Day3 extends Day {
         boolean isValid = true;
 
         while (isValid) {
-            ValidMove rightMove = InputUtils.isGridSpaceValid(right, grid, Optional.of(predicate));
-            ValidMove downMove = InputUtils.isGridSpaceValid(down, grid, Optional.of(predicate));
-            ValidMove diagonalMove = InputUtils.isGridSpaceValid(diagonal, grid, Optional.of(predicate));
+            ValidMove rightMove = InputUtils
+                .isGridSpaceValid(right, grid, Optional.of(predicate));
+            ValidMove downMove = InputUtils
+                .isGridSpaceValid(down, grid, Optional.of(predicate));
+            ValidMove diagonalMove = InputUtils
+                .isGridSpaceValid(diagonal, grid, Optional.of(predicate));
 
             boolean isSquare = rightMove == ValidMove.VALID
-                    && downMove == ValidMove.VALID
-                    && diagonalMove == ValidMove.VALID;
+                && downMove == ValidMove.VALID
+                && diagonalMove == ValidMove.VALID;
 
             if (isSquare) {
                 sum++;
@@ -103,9 +125,11 @@ public class Day3 extends Day {
             diagonal[0]++;
             diagonal[1]++;
 
-            isValid = rightMove != ValidMove.X_OOB && rightMove != ValidMove.Y_OOB
-                    && downMove != ValidMove.X_OOB && downMove != ValidMove.Y_OOB
-                    && diagonalMove != ValidMove.X_OOB && diagonalMove != ValidMove.Y_OOB;
+            isValid = rightMove != ValidMove.X_OOB
+                && rightMove != ValidMove.Y_OOB
+                && downMove != ValidMove.X_OOB && downMove != ValidMove.Y_OOB
+                && diagonalMove != ValidMove.X_OOB
+                && diagonalMove != ValidMove.Y_OOB;
         }
 
         return sum;

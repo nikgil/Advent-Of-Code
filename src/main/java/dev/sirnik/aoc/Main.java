@@ -10,13 +10,17 @@ import dev.sirnik.aoc.utils.InputUtils;
 
 public class Main {
     public static void main(String[] args)
-            throws IOException, ClassNotFoundException, InstantiationException, IllegalAccessException,
-            IllegalArgumentException, InvocationTargetException, NoSuchMethodException, SecurityException {
+        throws IOException, ClassNotFoundException, InstantiationException,
+        IllegalAccessException,
+        IllegalArgumentException, InvocationTargetException,
+        NoSuchMethodException, SecurityException {
         LocalDate date = LocalDate.now();
         int year;
         int day;
 
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))) {
+        try (BufferedReader reader = new BufferedReader(
+            new InputStreamReader(System.in)
+        )) {
             System.out.print("What year? (leave blank for current) ");
             String yearString = reader.readLine();
 

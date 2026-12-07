@@ -1,9 +1,5 @@
 package dev.sirnik.aoc.utils;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -12,13 +8,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-// TODO: 
+// TODO:
 // 1. make this sparse
 // 2. Make the coords part optional (would reduce populating from O(nm) to O(n))
 // 3. address negative inserts
 public class GenericGrid<T> {
 
-    private static final int[][] DIRECTIONS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    private static final int[][] DIRECTIONS = { { 1, 0 }, { -1, 0 }, { 0, 1 },
+        { 0, -1 } };
 
     private Map<T, Coordinate> coords;
     private List<List<T>> map;
@@ -34,7 +31,11 @@ public class GenericGrid<T> {
         filledSize = 0;
     }
 
-    public void insert(T val, int x, int y) {
+    public void insert(
+        T val,
+        int x,
+        int y
+    ) {
         while (map.size() <= y) {
             map.add(new ArrayList<>());
         }
@@ -51,7 +52,13 @@ public class GenericGrid<T> {
 
         maxStringLength = Math.max(maxStringLength, val.toString().length());
         maxRowSize = Math.max(maxRowSize, map.get(y).size());
-        coords.put(val, new Coordinate(x, y));
+        coords
+            .put(
+                val, new Coordinate(
+                    x,
+                    y
+                )
+            );
         ++filledSize;
     }
 
@@ -86,7 +93,10 @@ public class GenericGrid<T> {
         return set;
     }
 
-    public Set<T> getNeighbours(int x, int y) {
+    public Set<T> getNeighbours(
+        int x,
+        int y
+    ) {
         Set<T> set = new HashSet<>();
 
         for (int[] dir : DIRECTIONS) {
@@ -103,7 +113,10 @@ public class GenericGrid<T> {
         return set;
     }
 
-    public T get(int x, int y) {
+    public T get(
+        int x,
+        int y
+    ) {
         if (y < 0 || y >= map.size()) {
             return null;
         }
@@ -126,11 +139,23 @@ public class GenericGrid<T> {
             map.set(revIdx, lst1);
 
             for (T t : lst1) {
-                coords.put(t, new Coordinate(coords.get(t).x(), revIdx));
+                coords
+                    .put(
+                        t, new Coordinate(
+                            coords.get(t).x(),
+                            revIdx
+                        )
+                    );
             }
 
             for (T t : lst2) {
-                coords.put(t, new Coordinate(coords.get(t).x(), i));
+                coords
+                    .put(
+                        t, new Coordinate(
+                            coords.get(t).x(),
+                            i
+                        )
+                    );
             }
         }
     }
@@ -147,18 +172,34 @@ public class GenericGrid<T> {
                 row.set(i, val2);
                 row.set(revIdx, val1);
 
-                coords.put(val1, new Coordinate(revIdx, j));
-                coords.put(val2, new Coordinate(i, j));
+                coords
+                    .put(
+                        val1, new Coordinate(
+                            revIdx,
+                            j
+                        )
+                    );
+                coords
+                    .put(
+                        val2, new Coordinate(
+                            i,
+                            j
+                        )
+                    );
             }
         }
     }
 
     public void transpose() {
-        // While there is a better way for this probably I'll just recreate a new grid
+        // While there is a better way for this probably I'll just recreate a
+        // new grid
         GenericGrid<T> newGrid = new GenericGrid<>();
 
         for (Map.Entry<T, Coordinate> entry : coords.entrySet()) {
-            newGrid.insert(entry.getKey(), entry.getValue().y(), entry.getValue().x());
+            newGrid
+                .insert(
+                    entry.getKey(), entry.getValue().y(), entry.getValue().x()
+                );
         }
 
         this.coords = newGrid.coords;
@@ -185,7 +226,8 @@ public class GenericGrid<T> {
         for (int i = map.size() - 1; i >= 0; i--) {
             for (int j = 0; j < maxRowSize; j++) {
                 T t = map.get(i).size() > j ? map.get(i).get(j) : null;
-                String val = String.format(format, t == null ? "" : t.toString());
+                String val = String
+                    .format(format, t == null ? "" : t.toString());
                 sb.append("[").append(val).append("]");
             }
 
@@ -195,24 +237,33 @@ public class GenericGrid<T> {
         return sb.toString();
     }
 
-    public static record Coordinate(int x, int y) {
+    public static record Coordinate(
+        int x,
+        int y
+    ) {
         public Direction[] getRelativeDirection(Coordinate other) {
             Direction horizontalDirection = other.x() > this.x()
-                    ? Direction.RIGHT
-                    : other.x() == this.x()
-                            ? Direction.NO_MOVE
-                            : Direction.LEFT;
+                ? Direction.RIGHT
+                : other.x() == this.x()
+                    ? Direction.NO_MOVE
+                    : Direction.LEFT;
             Direction veticalDirection = other.y() > this.y()
-                    ? Direction.UP
-                    : other.y() == this.y()
-                            ? Direction.NO_MOVE
-                            : Direction.DOWN;
+                ? Direction.UP
+                : other.y() == this.y()
+                    ? Direction.NO_MOVE
+                    : Direction.DOWN;
 
             return new Direction[] { horizontalDirection, veticalDirection };
         }
 
-        public Coordinate addVector(int x, int y) {
-            return new Coordinate(this.x() + x, this.y() + y);
+        public Coordinate addVector(
+            int x,
+            int y
+        ) {
+            return new Coordinate(
+                this.x() + x,
+                this.y() + y
+            );
         }
 
         public int[] getDelta(Coordinate other) {

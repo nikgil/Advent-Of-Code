@@ -42,8 +42,10 @@ public class DayBenchmark {
     private PrintStream originalOut;
 
     @Setup(Level.Trial)
-    public void prepDay() throws InstantiationException, IllegalAccessException, IllegalArgumentException,
-            InvocationTargetException, NoSuchMethodException, SecurityException, ClassNotFoundException, IOException {
+    public void prepDay() throws InstantiationException, IllegalAccessException,
+        IllegalArgumentException,
+        InvocationTargetException, NoSuchMethodException, SecurityException,
+        ClassNotFoundException, IOException {
         dayInput = InputUtils.parseDateFile(year, day);
         targetDay = InputUtils.getDayDynamically(year, day);
 
