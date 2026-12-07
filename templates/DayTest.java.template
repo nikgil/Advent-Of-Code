@@ -21,7 +21,7 @@ public class Day{day}Test extends DayTest {
     @Override
     public Stream<TestPair> testCasesForPart2() {
         return Stream.of(
-            new TestPair("prompt", "answer")
+            // new TestPair("prompt", "answer")
         );
     }
 }
