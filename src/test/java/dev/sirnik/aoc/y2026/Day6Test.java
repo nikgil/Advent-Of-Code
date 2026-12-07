@@ -54,6 +54,6 @@ public class Day6Test extends DayTest {
                         9-2,4
                         3-1
                         8-3
-                        """, "12-22"));
+                        """, "12,22"));
     }
 }

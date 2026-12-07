@@ -20,8 +20,8 @@ public class GenericGrid<T> {
 
     private static final int[][] DIRECTIONS = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 
-    private final Map<T, Coordinate> coords;
-    private final List<List<T>> map;
+    private Map<T, Coordinate> coords;
+    private List<List<T>> map;
     private int maxStringLength;
     private int maxRowSize;
     private int filledSize;
@@ -136,36 +136,46 @@ public class GenericGrid<T> {
     }
 
     public void flipHorizontal() {
-        for (List<T> row : map) {
+        for (int j = 0; j < map.size(); j++) {
+            List<T> row = map.get(j);
+
             for (int i = 0; i < row.size() / 2; i++) {
-                int revIdx = map.size() - 1 - i;
+                int revIdx = row.size() - 1 - i;
                 T val1 = row.get(i);
                 T val2 = row.get(revIdx);
 
                 row.set(i, val2);
                 row.set(revIdx, val1);
 
-                coords.put(val1, new Coordinate(revIdx, i));
-                coords.put(val2, new Coordinate(i, i));
+                coords.put(val1, new Coordinate(revIdx, j));
+                coords.put(val2, new Coordinate(i, j));
             }
         }
     }
 
-    public void printMap() {
-        System.out.println(renderMap());
+    public void transpose() {
+        // While there is a better way for this probably I'll just recreate a new grid
+        GenericGrid<T> newGrid = new GenericGrid<>();
+
+        for (Map.Entry<T, Coordinate> entry : coords.entrySet()) {
+            newGrid.insert(entry.getKey(), entry.getValue().y(), entry.getValue().x());
+        }
+
+        this.coords = newGrid.coords;
+        this.filledSize = newGrid.filledSize;
+        this.map = newGrid.map;
+        this.maxRowSize = newGrid.maxRowSize;
+        this.maxStringLength = newGrid.maxStringLength;
     }
 
-    // Debug helper: writes the rendered grid to target/<fileName> (gitignored)
-    public void printMapToFile(String fileName) {
-        Path path = Path.of("target", fileName);
+    // rotates 90 clockwise
+    public void rotate() {
+        transpose();
+        flipVertical();
+    }
 
-        try {
-            Files.createDirectories(path.getParent());
-            Files.writeString(path, renderMap());
-            System.out.println("Grid written to " + path.toAbsolutePath());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+    public void printMap() {
+        System.out.println(renderMap());
     }
 
     private String renderMap() {
@@ -203,6 +213,10 @@ public class GenericGrid<T> {
 
         public Coordinate addVector(int x, int y) {
             return new Coordinate(this.x() + x, this.y() + y);
+        }
+
+        public int[] getDelta(Coordinate other) {
+            return new int[] { other.x() - this.x(), other.y() - this.y() };
         }
     }
 

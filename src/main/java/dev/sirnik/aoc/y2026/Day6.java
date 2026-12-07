@@ -89,17 +89,14 @@ public class Day6 extends Day {
         // Populate grid
         grid.insert(bottomLeft, 0, 0);
 
-        Node<Integer> bottomRight = populateRow(bottomLeft, grid, 1, 0);
-        Node<Integer> topRight = populateRow(bottomRight, grid, 0, 1);
-        Node<Integer> topLeft = populateRow(topRight, grid, -1, 0);
-        populateRow(topLeft, grid, 0, -1);
-        grid.printMapToFile("preRows.txt");
-        for (int i = 1; i < grid.getCoordinate(topLeft).y(); i++) {
-            populateRow(grid.get(0, i), grid, 1, 0);
-        }
+        Node<Integer> bottomRight = populateRow(bottomLeft, grid, 1, 0, true);
+        Node<Integer> topRight = populateRow(bottomRight, grid, 0, 1, true);
+        Node<Integer> topLeft = populateRow(topRight, grid, -1, 0, true);
+        populateRow(topLeft, grid, 0, -1, true);
 
-        System.out.println(nodeMap.size() + " " + grid.getFilledSize());
-        grid.printMapToFile("postRows.txt");
+        for (int i = 1; i < grid.getCoordinate(topLeft).y(); i++) {
+            populateRow(grid.get(0, i), grid, 1, 0, false);
+        }
 
         // Parity
         flipForParity(nodeMap, grid);
@@ -113,13 +110,21 @@ public class Day6 extends Day {
 
         Coordinate newTargetCoordinate = grid.getCoordinate(nodeMap.get(targetID)).addVector(x, y);
 
-        System.out.println(newTargetCoordinate.x() + "-" + newTargetCoordinate.y());
+        System.out.println(newTargetCoordinate.x() + "," + newTargetCoordinate.y());
     }
 
     private void flipForParity(Map<Integer, Node<Integer>> nodeMap, GenericGrid<Node<Integer>> grid) {
         Node<Integer> gridOne = nodeMap.get(1);
         Node<Integer> gridTwo = nodeMap.get(2);
-        // Node<Integer> gridThree = nodeMap.get(3);
+
+        int[] magnitudeOneToTwo = coords.get(1).getDelta(coords.get(2));
+        int[] magnitudeOneToTwoGrid = grid.getCoordinate(gridOne).getDelta(grid.getCoordinate(gridTwo));
+
+        while (Math.abs(magnitudeOneToTwo[0]) != Math.abs(magnitudeOneToTwoGrid[0])
+                || Math.abs(magnitudeOneToTwo[1]) != Math.abs(magnitudeOneToTwoGrid[1])) {
+            grid.rotate();
+            magnitudeOneToTwoGrid = grid.getCoordinate(gridOne).getDelta(grid.getCoordinate(gridTwo));
+        }
 
         Direction[] oneToTwo = coords.get(1).getRelativeDirection(coords.get(2));
         Direction[] gridOneToTwo = grid.getCoordinate(gridOne).getRelativeDirection(grid.getCoordinate(gridTwo));
@@ -131,16 +136,10 @@ public class Day6 extends Day {
         if (oneToTwo[1] != gridOneToTwo[1]) {
             grid.flipVertical();
         }
-
-        // Direction[] twoToThree = coords.get(2).getRelativeDirection(coords.get(3));
-        // Direction[] oneToThree = coords.get(1).getRelativeDirection(coords.get(3));
-        // Direction[] gridTwoToThree =
-        // grid.getCoordinate(gridOne).getRelativeDirection(grid.getCoordinate(gridTwo));
-        // Direction[] gridOneToThree =
-        // grid.getCoordinate(gridOne).getRelativeDirection(grid.getCoordinate(gridTwo));
     }
 
-    private Node<Integer> populateRow(Node<Integer> start, GenericGrid<Node<Integer>> grid, int dx, int dy) {
+    private Node<Integer> populateRow(Node<Integer> start, GenericGrid<Node<Integer>> grid, int dx, int dy,
+            boolean ignoreNeighbourCount) {
         int edgeCount = start.adjacentNodes.size();
         Node<Integer> runner = start;
         boolean found = true;
@@ -156,7 +155,9 @@ public class Day6 extends Day {
             startY += dy;
 
             for (Node<Integer> n : runner.adjacentNodes) {
-                if (n.adjacentNodes.size() == edgeCount + 1 && grid.getCoordinate(n) == null) {
+                boolean passesNeighbourCheck = ignoreNeighbourCount
+                        || (n.adjacentNodes.contains(grid.get(startX, startY - 1)));
+                if (n.adjacentNodes.size() == edgeCount + 1 && grid.getCoordinate(n) == null && passesNeighbourCheck) {
                     runner = n;
                     found = true;
                     break;
