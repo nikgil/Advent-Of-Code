@@ -11,9 +11,9 @@ import java.util.Queue;
 import java.util.Set;
 
 import dev.sirnik.aoc.Day;
-import dev.sirnik.aoc.utils.GenericGrid;
-import dev.sirnik.aoc.utils.GenericGrid.Coordinate;
-import dev.sirnik.aoc.utils.GenericGrid.Direction;
+import dev.sirnik.aoc.utils.grid.Coordinate;
+import dev.sirnik.aoc.utils.grid.Direction;
+import dev.sirnik.aoc.utils.grid.SparseGrid;
 
 public class Day6 extends Day {
 
@@ -87,10 +87,7 @@ public class Day6 extends Day {
             parseNodeString(s, nodeMap);
         }
 
-        // System.out.println(nodeMap.get(1) + " " + nodeMap.get(2) + " " +
-        // nodeMap.get(3));
-
-        GenericGrid<Node<Integer>> grid = new GenericGrid<>();
+        SparseGrid<Node<Integer>> grid = new SparseGrid<>();
 
         // This won't be null
         Node<Integer> bottomLeft = null;
@@ -125,7 +122,7 @@ public class Day6 extends Day {
 
         Coordinate newTargetCoordinate = grid
             .getCoordinate(nodeMap.get(targetID))
-            .addVector(x, y);
+            .relativeCoordinate(x, y);
 
         System.out
             .println(newTargetCoordinate.x() + "," + newTargetCoordinate.y());
@@ -133,15 +130,15 @@ public class Day6 extends Day {
 
     private void flipForParity(
         Map<Integer, Node<Integer>> nodeMap,
-        GenericGrid<Node<Integer>> grid
+        SparseGrid<Node<Integer>> grid
     ) {
         Node<Integer> gridOne = nodeMap.get(1);
         Node<Integer> gridTwo = nodeMap.get(2);
 
-        int[] magnitudeOneToTwo = coords.get(1).getDelta(coords.get(2));
+        int[] magnitudeOneToTwo = coords.get(1).getDistance(coords.get(2));
         int[] magnitudeOneToTwoGrid = grid
             .getCoordinate(gridOne)
-            .getDelta(grid.getCoordinate(gridTwo));
+            .getDistance(grid.getCoordinate(gridTwo));
 
         while (Math.abs(magnitudeOneToTwo[0]) != Math
             .abs(magnitudeOneToTwoGrid[0])
@@ -150,7 +147,7 @@ public class Day6 extends Day {
             grid.rotate();
             magnitudeOneToTwoGrid = grid
                 .getCoordinate(gridOne)
-                .getDelta(grid.getCoordinate(gridTwo));
+                .getDistance(grid.getCoordinate(gridTwo));
         }
 
         Direction[] oneToTwo = coords
@@ -171,7 +168,7 @@ public class Day6 extends Day {
 
     private Node<Integer> populateRow(
         Node<Integer> start,
-        GenericGrid<Node<Integer>> grid,
+        SparseGrid<Node<Integer>> grid,
         int dx,
         int dy,
         boolean ignoreNeighbourCount

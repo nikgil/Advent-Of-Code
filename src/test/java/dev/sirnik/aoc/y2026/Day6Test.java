@@ -6,7 +6,7 @@ import java.util.stream.Stream;
 
 import dev.sirnik.aoc.DayTest;
 import dev.sirnik.aoc.TestPair;
-import dev.sirnik.aoc.utils.GenericGrid.Coordinate;
+import dev.sirnik.aoc.utils.grid.Coordinate;
 
 public class Day6Test extends DayTest {
 
@@ -16,8 +16,10 @@ public class Day6Test extends DayTest {
 
     @Override
     public Stream<TestPair> testCasesForPart1() {
-        return Stream.of(
-                new TestPair("""
+        return Stream
+            .of(
+                new TestPair(
+                    """
                         7-8
                         6-9,8
                         1-4,6
@@ -25,7 +27,10 @@ public class Day6Test extends DayTest {
                         9-2,4
                         3-1
                         8-3
-                        """, "6"));
+                        """,
+                    "6"
+                )
+            );
     }
 
     @Override
@@ -38,15 +43,32 @@ public class Day6Test extends DayTest {
 
             Field coords = Day6.class.getDeclaredField("coords");
             coords.setAccessible(true);
-            coords.set(this.getDay(), Map.of(
-                    1, new Coordinate(11, 20),
-                    2, new Coordinate(10, 22),
-                    3, new Coordinate(12, 20)));
-        } catch (NoSuchFieldException | SecurityException | IllegalAccessException e) {
+            coords
+                .set(
+                    this.getDay(), Map
+                        .of(
+                            1, new Coordinate(
+                                11,
+                                20
+                            ),
+                            2, new Coordinate(
+                                10,
+                                22
+                            ),
+                            3, new Coordinate(
+                                12,
+                                20
+                            )
+                        )
+                );
+        } catch (NoSuchFieldException | SecurityException
+            | IllegalAccessException e) {
         }
 
-        return Stream.of(
-                new TestPair("""
+        return Stream
+            .of(
+                new TestPair(
+                    """
                         7-8
                         6-9,8
                         1-4,6
@@ -54,6 +76,9 @@ public class Day6Test extends DayTest {
                         9-2,4
                         3-1
                         8-3
-                        """, "12,22"));
+                        """,
+                    "12,22"
+                )
+            );
     }
 }
