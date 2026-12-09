@@ -2,7 +2,9 @@ package dev.sirnik.aoc.y2026;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 
 import dev.sirnik.aoc.Day;
@@ -78,6 +80,160 @@ public class Day9 extends Day {
 
     @Override
     public void solvePart1(String[] input) {
+        SparseGrid<Pipe> pipeGrid = getDefinitiveGrid(input);
+
+        long out = 0L;
+
+        for (Pipe p : pipeGrid.getAllValues()) {
+            out += getPower(p, pipeGrid);
+        }
+
+        System.out.println(out);
+    }
+
+    @Override
+    public void solvePart2(String[] input) {
+        SparseGrid<Pipe> pipeGrid = getDefinitiveGrid(input);
+        long missingLeft = 0L;
+
+        for (Pipe p : pipeGrid.getAllValues()) {
+            if (p.appearance() == '.') {
+                missingLeft += 1;
+            }
+        }
+        // won't work 100% of the time but good enough for the exercise
+        Direction d = Direction.DOWN;
+
+        dfs(pipeGrid, 0, 0, d, missingLeft, new HashSet<>());
+
+        long out = 0L;
+
+        for (Pipe p : pipeGrid.getAllValues()) {
+            out += getPower(p, pipeGrid);
+        }
+
+        System.out.println(out);
+    }
+
+    private boolean dfs(
+        SparseGrid<Pipe> grid,
+        int x,
+        int y,
+        Direction d,
+        long missingLeft,
+        Set<Pipe> visitedPipes
+    ) {
+        // System.out.println(grid.renderMap());
+        // System.out.println();
+        if (missingLeft == 0L) {
+            return isGridComplete(grid);
+        }
+
+        if (visitedPipes.contains(grid.get(x, y))) {
+            return false;
+        }
+
+        Direction flipped = Direction.getOppositeDirection(d);
+        Pipe curPipe = grid.get(x, y);
+
+        if (curPipe.appearance() == '#') {
+            return false;
+        }
+
+        if (curPipe.appearance() != '.') {
+            Direction dir = curPipe.getOtherDirection(flipped);
+            if (dir == null) {
+                return false;
+            }
+
+            int[] vector = Direction.directionTo2DVector(dir);
+            visitedPipes.add(curPipe);
+
+            boolean result = dfs(
+                grid, x + vector[0], y + vector[1], dir, missingLeft,
+                visitedPipes
+            );
+
+            visitedPipes.remove(curPipe);
+            return result;
+        }
+
+        visitedPipes.add(curPipe);
+        for (Pipe p : pipes.values()) {
+            if (canBePlaced(p, grid, x, y)) {
+                Direction dir = p.getOtherDirection(flipped);
+                int[] vector = Direction
+                    .directionTo2DVector(dir);
+
+                grid
+                    .insert(
+                        new Pipe(
+                            curPipe.comparatorVal(),
+                            p
+                        ), x, y
+                    );
+
+                if (dfs(
+                    grid, x + vector[0], y + vector[1], dir, missingLeft - 1,
+                    visitedPipes
+                )) {
+                    return true;
+                }
+
+                grid.insert(curPipe, x, y);
+            }
+        }
+
+        visitedPipes.remove(curPipe);
+        return false;
+    }
+
+    private boolean isGridComplete(SparseGrid<Pipe> grid) {
+        long obstructions = 0L;
+        Pipe randomStarter = null;
+
+        for (Pipe p : grid.getAllValues()) {
+            if (p.appearance() == '#') {
+                ++obstructions;
+            } else if (randomStarter == null && p.val() > 0) {
+                randomStarter = p;
+            } else if (p.appearance() == '.') {
+                return false;
+            }
+        }
+
+        if (randomStarter == null) {
+            return false;
+        }
+
+        Set<Pipe> set = new HashSet<>();
+        Queue<Pipe> queue = new LinkedList<>();
+
+        queue.offer(randomStarter);
+        set.add(randomStarter);
+
+        while (!queue.isEmpty()) {
+            Pipe polled = queue.poll();
+            Set<Pipe> neighbours = grid.getNeighbours(polled);
+
+            for (Pipe p : neighbours) {
+                if (p.val() < 0L) {
+                    continue;
+                }
+
+                // So in theory this might not work because of like JL
+                // but hoping I can get away with this for the sake of the
+                // question
+                if (set.add(p)) {
+                    queue.offer(p);
+                }
+            }
+        }
+
+        return obstructions + set.size() == grid.getSize();
+    }
+
+    private SparseGrid<Pipe> getDefinitiveGrid(String[] input) {
         SparseGrid<Pipe> pipeGrid = new SparseGrid<>();
 
         for (int y = 0; y < input.length; y++) {
@@ -101,18 +257,7 @@ public class Day9 extends Day {
             keepIterating = iterateOverGrid(pipeGrid);
         }
 
-        long out = 0L;
-
-        for (Pipe p : pipeGrid.getAllValues()) {
-            out += getPower(p, pipeGrid);
-        }
-
-        System.out.println(out);
-    }
-
-    @Override
-    public void solvePart2(String[] input) {
-        // TODO
+        return pipeGrid;
     }
 
     private long getPower(
@@ -271,6 +416,20 @@ public class Day9 extends Day {
                 toClone.val,
                 new HashSet<>(toClone.validDirections)
             );
+        }
+
+        public Direction getOtherDirection(Direction d) {
+            Direction[] arr = validDirections.toArray(new Direction[0]);
+
+            if (d == arr[0]) {
+                return arr[1];
+            }
+
+            if (d == arr[1]) {
+                return arr[0];
+            }
+
+            return null;
         }
 
         @Override

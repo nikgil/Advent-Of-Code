@@ -16,7 +16,7 @@ public class SparseGrid<T> {
     private int[] minXY;
     private int[] maxXY;
 
-    private int fillSize;
+    private long fillSize;
 
     private int maxStringLength;
 
@@ -52,6 +52,8 @@ public class SparseGrid<T> {
 
         if (prevValue == null) {
             ++fillSize;
+        } else {
+            coords.remove(prevValue);
         }
 
         maxStringLength = Math.max(maxStringLength, val.toString().length());
@@ -287,6 +289,10 @@ public class SparseGrid<T> {
         }
 
         return sb.toString();
+    }
+
+    public long getSize() {
+        return fillSize;
     }
 
     private void setMinMax(

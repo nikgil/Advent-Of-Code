@@ -43,7 +43,30 @@ public class Day9Test extends DayTest {
     public Stream<TestPair> testCasesForPart2() {
         return Stream
             .of(
-                // new TestPair("prompt", "answer")
+                new TestPair(
+                    """
+                        ...#..
+                        ......
+                        F...F.
+                        L..7..
+                        ......
+                        ...#..""",
+                    "662985"
+                ),
+                new TestPair(
+                    """
+                        ..........
+                        .|.F..|...
+                        ..|....-..
+                        ...L.F-..J
+                        L...#...-.
+                        .....-...|
+                        ..7#L..|..
+                        |.........
+                        ..||..-.-.
+                        ..........""",
+                    "2663193"
+                )
             );
     }
 }
