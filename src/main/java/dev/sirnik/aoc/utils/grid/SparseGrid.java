@@ -110,7 +110,7 @@ public class SparseGrid<T> {
     }
 
     // permutations
-    // TODO: make sure map putations are safe
+    // TODO: make sure map mutations are safe
 
     public void flipVertical() {
         int minY = minXY[1];
