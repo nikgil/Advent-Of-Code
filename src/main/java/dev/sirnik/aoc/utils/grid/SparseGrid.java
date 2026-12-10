@@ -56,8 +56,6 @@ public class SparseGrid<T> {
             y
         );
 
-        coords.put(val, c);
-
         Map<Integer, T> row = map.computeIfAbsent(y, key -> new HashMap<>());
 
         T prevValue = row.put(x, val);
@@ -67,6 +65,8 @@ public class SparseGrid<T> {
         } else {
             coords.remove(prevValue);
         }
+
+        coords.put(val, c);
 
         maxStringLength = Math.max(maxStringLength, val.toString().length());
         setMinMax(x, y, fillSize == 1);
@@ -290,7 +290,7 @@ public class SparseGrid<T> {
         for (int y = maxXY[1]; y >= minXY[1]; y--) {
             Map<Integer, T> row = map.getOrDefault(y, Collections.emptyMap());
 
-            for (int x = minXY[0]; x <= maxXY[1]; x++) {
+            for (int x = minXY[0]; x <= maxXY[0]; x++) {
                 T t = row.get(x);
                 String val = String
                     .format(format, t == null ? "" : t.toString());
