@@ -1,8 +1,11 @@
 package dev.sirnik.aoc.y2026;
 
+import java.util.ArrayDeque;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -14,7 +17,7 @@ import dev.sirnik.aoc.utils.grid.SparseGrid;
 
 public class Day9 extends Day {
 
-    Map<Character, Pipe> pipes = Map
+    private Map<Character, Pipe> pipes = Map
         .of(
             '#', new Pipe(
                 "",
@@ -74,6 +77,10 @@ public class Day9 extends Day {
             )
         );
 
+    private Set<Coordinate> damaged = new HashSet<>();
+    private Queue<Coordinate> toCheck = new ArrayDeque<>();
+    private Deque<Placement> placed = new ArrayDeque<>();
+
     public Day9() {
         super(9);
     }
@@ -94,19 +101,8 @@ public class Day9 extends Day {
     @Override
     public void solvePart2(String[] input) {
         SparseGrid<Pipe> pipeGrid = getDefinitiveGrid(input);
-        long missingLeft = 0L;
+        pipeGrid = solveByLookAhead(pipeGrid) ? pipeGrid : null;
 
-        for (Pipe p : pipeGrid.getAllValues()) {
-            if (p.appearance() == '.') {
-                missingLeft += 1;
-            }
-        }
-        // won't work 100% of the time but good enough for the exercise
-        Direction d = Direction.DOWN;
-
-        // dfs(pipeGrid, 0, 0, d, missingLeft, new HashSet<>());
-        pipeGrid = search(pipeGrid);
-        // System.out.println(pipeGrid.renderMap());
         long out = 0L;
 
         if (pipeGrid != null) {
@@ -118,68 +114,191 @@ public class Day9 extends Day {
         System.out.println(out);
     }
 
-    private SparseGrid<Pipe> search(
-        SparseGrid<Pipe> grid
+    private static record Placement(
+        Coordinate at,
+        Pipe before
     ) {
-        Pipe candidate = null;
-        Coordinate candidateCoordinate = null;
+    }
+
+    private boolean solveByLookAhead(SparseGrid<Pipe> grid) {
+        damaged.clear();
+        toCheck.clear();
+        placed.clear();
 
         for (Pipe p : grid.getAllValues()) {
             if (p.appearance() == '.') {
-                candidate = p;
-                candidateCoordinate = grid.getCoordinate(candidate);
-                break;
+                damaged.add(grid.getCoordinate(p));
             }
         }
 
-        if (candidate == null) {
-            return isGridComplete(grid) ? grid : null;
-        }
+        boolean progress = true;
 
-        for (Pipe p2 : pipes.values()) {
-            if (canBePlaced(
-                p2, grid, candidateCoordinate.x(), candidateCoordinate.y()
-            )) {
-                SparseGrid<Pipe> cloned = SparseGrid.copy(grid);
-                cloned
-                    .insert(
-                        new Pipe(
-                            candidate.comparatorVal(),
-                            p2
-                        ), candidateCoordinate.x(), candidateCoordinate.y()
-                    );
+        while (progress) {
+            progress = false;
 
-                boolean runIteration = true;
-                boolean hasBlockedSquare = false;
-                boolean isFinished = false;
+            for (Coordinate at : List.copyOf(damaged)) {
+                if (!damaged.contains(at)) {
+                    continue;
+                }
 
-                while (runIteration && !hasBlockedSquare) {
-                    IterationResult result = iterateOverGrid(cloned);
-                    runIteration = result.madeChange();
-                    hasBlockedSquare = result.foundBlockedSquare();
+                List<Pipe> survivors = options(grid, at)
+                    .stream()
+                    .filter(shape -> survivesTrial(grid, at, shape))
+                    .toList();
 
-                    if (result.isFinished()) {
-                        isFinished = true;
+                if (survivors.isEmpty()) {
+                    return false;
+                }
+
+                if (survivors.size() == 1) {
+                    place(grid, at, survivors.get(0));
+
+                    if (!propagate(grid)) {
+                        return false;
                     }
-                }
 
-                if (hasBlockedSquare) {
-                    continue;
-                }
-
-                if (!isFinished && wouldCreateCycle(cloned)) {
-                    continue;
-                }
-
-                SparseGrid<Pipe> outcome = search(cloned);
-
-                if (outcome != null) {
-                    return outcome;
+                    progress = true;
                 }
             }
+        }
+
+        return isGridComplete(grid);
+    }
+
+    private List<Pipe> options(
+        SparseGrid<Pipe> grid,
+        Coordinate at
+    ) {
+        return pipes
+            .values()
+            .stream()
+            .filter(shape -> canBePlaced(shape, grid, at.x(), at.y()))
+            .filter(shape -> !closesLoopTooEarly(grid, at, shape))
+            .toList();
+    }
+
+    private boolean closesLoopTooEarly(
+        SparseGrid<Pipe> grid,
+        Coordinate at,
+        Pipe shape
+    ) {
+        return damaged.size() > 1
+            && findOpenEnd(
+                grid, at, shape.validDirections().iterator().next()
+            ) == null;
+    }
+
+    private Coordinate findOpenEnd(
+        SparseGrid<Pipe> grid,
+        Coordinate start,
+        Direction heading
+    ) {
+        Coordinate current = step(start, heading);
+
+        while (!current.equals(start)) {
+            Pipe next = grid.get(current.x(), current.y());
+
+            if (next == null || next.val() < 0L) {
+                return current;
+            }
+
+            heading = next
+                .getOtherDirection(Direction.getOppositeDirection(heading));
+            current = step(current, heading);
         }
 
         return null;
+    }
+
+    private Coordinate step(
+        Coordinate c,
+        Direction d
+    ) {
+        int[] vector = Direction.directionTo2DVector(d);
+
+        return c.relativeCoordinate(vector[0], vector[1]);
+    }
+
+    private void place(
+        SparseGrid<Pipe> grid,
+        Coordinate at,
+        Pipe shape
+    ) {
+        Pipe before = grid.get(at.x(), at.y());
+
+        grid
+            .insert(
+                new Pipe(
+                    before.comparatorVal(),
+                    shape
+                ), at.x(), at.y()
+            );
+        damaged.remove(at);
+        placed
+            .push(
+                new Placement(
+                    at,
+                    before
+                )
+            );
+
+        for (Direction d : List
+            .of(
+                Direction.UP, Direction.DOWN, Direction.LEFT, Direction.RIGHT
+            )) {
+            toCheck.add(step(at, d));
+        }
+
+        for (Direction d : shape.validDirections()) {
+            Coordinate end = findOpenEnd(grid, at, d);
+
+            if (end != null) {
+                toCheck.add(end);
+            }
+        }
+    }
+
+    private boolean propagate(SparseGrid<Pipe> grid) {
+        while (!toCheck.isEmpty()) {
+            Coordinate at = toCheck.poll();
+
+            if (!damaged.contains(at)) {
+                continue;
+            }
+
+            List<Pipe> options = options(grid, at);
+
+            if (options.isEmpty()) {
+                toCheck.clear();
+                return false;
+            }
+
+            if (options.size() == 1) {
+                place(grid, at, options.get(0));
+            }
+        }
+
+        return true;
+    }
+
+    private boolean survivesTrial(
+        SparseGrid<Pipe> grid,
+        Coordinate at,
+        Pipe shape
+    ) {
+        int mark = placed.size();
+
+        place(grid, at, shape);
+        boolean survived = propagate(grid);
+
+        while (placed.size() > mark) {
+            Placement p = placed.pop();
+
+            grid.insert(p.before(), p.at().x(), p.at().y());
+            damaged.add(p.at());
+        }
+
+        return survived;
     }
 
     private boolean isGridComplete(SparseGrid<Pipe> grid) {
@@ -464,42 +583,5 @@ public class Day9 extends Day {
         boolean foundBlockedSquare,
         boolean isFinished
     ) {
-    }
-
-    private boolean wouldCreateCycle(SparseGrid<Pipe> grid) {
-        Set<Coordinate> visited = new HashSet<>();
-
-        for (Pipe startPipe : grid.getAllValues()) {
-            Coordinate start = grid.getCoordinate(startPipe);
-
-            if (startPipe.val() < 0L || !visited.add(start)) {
-                continue;
-            }
-
-            Direction heading = startPipe.validDirections().iterator().next();
-            Coordinate current = start;
-
-            while (heading != null) {
-                int[] vector = Direction.directionTo2DVector(heading);
-                current = current.relativeCoordinate(vector[0], vector[1]);
-
-                if (current.equals(start)) {
-                    return true;
-                }
-
-                Pipe next = grid.get(current.x(), current.y());
-
-                if (next == null || next.val() < 0L || !visited.add(current)) {
-                    break;
-                }
-
-                heading = next
-                    .getOtherDirection(
-                        Direction.getOppositeDirection(heading)
-                    );
-            }
-        }
-
-        return false;
     }
 }
