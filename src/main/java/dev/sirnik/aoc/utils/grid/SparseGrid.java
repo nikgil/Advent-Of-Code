@@ -31,6 +31,18 @@ public class SparseGrid<T> {
         this.maxStringLength = 0;
     }
 
+    public static <T> SparseGrid<T> copy(SparseGrid<T> grid) {
+        SparseGrid<T> newGrid = new SparseGrid<>();
+
+        for (Map.Entry<T, Coordinate> entry : grid.coords.entrySet()) {
+            newGrid
+                .insert(
+                    entry.getKey(), entry.getValue().x(), entry.getValue().y()
+                );
+        }
+        return newGrid;
+    }
+
     // setters
 
     // Assumes val is nonnull
