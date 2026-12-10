@@ -16,7 +16,7 @@ public class SparseGrid<T> {
     private int[] minXY;
     private int[] maxXY;
 
-    private int fillSize;
+    private long fillSize;
 
     private int maxStringLength;
 
@@ -29,6 +29,18 @@ public class SparseGrid<T> {
 
         this.fillSize = 0;
         this.maxStringLength = 0;
+    }
+
+    public static <T> SparseGrid<T> copy(SparseGrid<T> grid) {
+        SparseGrid<T> newGrid = new SparseGrid<>();
+
+        for (Map.Entry<T, Coordinate> entry : grid.coords.entrySet()) {
+            newGrid
+                .insert(
+                    entry.getKey(), entry.getValue().x(), entry.getValue().y()
+                );
+        }
+        return newGrid;
     }
 
     // setters
@@ -52,6 +64,8 @@ public class SparseGrid<T> {
 
         if (prevValue == null) {
             ++fillSize;
+        } else {
+            coords.remove(prevValue);
         }
 
         maxStringLength = Math.max(maxStringLength, val.toString().length());
@@ -221,6 +235,24 @@ public class SparseGrid<T> {
 
     // other utilities
 
+    public Set<T> getAllValues() {
+        return coords.keySet();
+    }
+
+    public int[][] getBoardSize() {
+        return new int[][] { { minXY[0], minXY[1] }, { maxXY[0], maxXY[1] } };
+    }
+
+    public boolean isPointInsideGrid(
+        int x,
+        int y
+    ) {
+        boolean isXOut = x < minXY[0] || x > maxXY[0];
+        boolean isYOut = y < minXY[1] || y > maxXY[1];
+
+        return !isXOut && !isYOut;
+    }
+
     public Set<T> getNeighbours(T t) {
         Coordinate c = coords.get(t);
 
@@ -251,8 +283,28 @@ public class SparseGrid<T> {
         return set;
     }
 
-    public void printMap() {
-        // TODO
+    public String renderMap() {
+        String format = "%" + maxStringLength + "s";
+        StringBuilder sb = new StringBuilder();
+
+        for (int y = maxXY[1]; y >= minXY[1]; y--) {
+            Map<Integer, T> row = map.getOrDefault(y, Collections.emptyMap());
+
+            for (int x = minXY[0]; x <= maxXY[1]; x++) {
+                T t = row.get(x);
+                String val = String
+                    .format(format, t == null ? "" : t.toString());
+                sb.append("[").append(val).append("]");
+            }
+
+            sb.append("\n");
+        }
+
+        return sb.toString();
+    }
+
+    public long getSize() {
+        return fillSize;
     }
 
     private void setMinMax(
