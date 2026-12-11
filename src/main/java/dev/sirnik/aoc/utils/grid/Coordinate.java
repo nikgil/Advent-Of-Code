@@ -32,4 +32,9 @@ public record Coordinate(
     public int[] getDistance(Coordinate other) {
         return new int[] { other.x() - this.x(), other.y() - this.y() };
     }
+
+    @Override
+    public String toString() {
+        return x + "," + y;
+    }
 }
