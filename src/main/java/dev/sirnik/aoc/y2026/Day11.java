@@ -168,7 +168,7 @@ public class Day11 extends Day {
                 lst
                     .add(
                         applyAction(
-                            val, operation, op, isAccFirst, false
+                            val, operation, op, isAccFirst
                         )
                     );
             } else {
@@ -176,17 +176,18 @@ public class Day11 extends Day {
                 long split = Long.parseLong(m.group("num"));
                 char equality = m.group("equality").charAt(0);
 
-                Node n = applyAction(val, operation, op, isAccFirst, false);
+                Node n = applyAction(val, operation, op, isAccFirst);
                 Node[] splitNodes = Node.splitNodes(n, split, equality == '>');
+                Node[] valSplit = Node.splitNodes(val, split, equality == '>');
                 Node allowedToInsert = null;
                 Node revert = null;
 
                 if (equality == '>') {
                     allowedToInsert = splitNodes[1];
-                    revert = splitNodes[0];
+                    revert = valSplit[0];
                 } else {
                     allowedToInsert = splitNodes[0];
-                    revert = splitNodes[1];
+                    revert = valSplit[1];
                 }
 
                 if (allowedToInsert != null) {
@@ -194,9 +195,6 @@ public class Day11 extends Day {
                 }
 
                 if (revert != null) {
-                    revert = applyAction(
-                        revert, operation, op, isAccFirst, true
-                    );
                     lst.add(revert);
                 }
             }
@@ -209,21 +207,20 @@ public class Day11 extends Day {
         Node in,
         char operation,
         long number,
-        boolean isAccFirst,
-        boolean isRevert
+        boolean isAccFirst
     ) {
         if (isAccFirst) {
             if (operation == '-') {
                 number *= -1;
             }
 
-            return in.add(isRevert ? number : -number);
+            return in.add(-number);
         } else {
             if (operation == '-') {
                 in = in.invert();
             }
 
-            return in.add(isRevert ? -number : number);
+            return in.add(number);
         }
     }
 
