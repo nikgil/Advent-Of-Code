@@ -63,6 +63,55 @@ retrieve_input() {
     echo "Downloaded input from ${url}";
 }
 
+get_input() {
+    local usage="usage: aoc.sh get_input [-f] [year day]";
+    local force=0;
+    local args=();
+    local arg;
+
+    for arg in "$@"; do
+        case "$arg" in
+            -f) force=1 ;;
+            -*) echo "$usage" >&2; exit 1 ;;
+            *)  args+=("$arg") ;;
+        esac
+    done
+
+    if [[ "${#args[@]}" -ne 0 && "${#args[@]}" -ne 2 ]]; then
+        echo "$usage" >&2;
+        exit 1;
+    fi
+
+    local year="${args[0]:-${CURRENT_YEAR:-$(date +%Y)}}";
+    local day="${args[1]:-$(date +%-d)}";
+
+    if [[ ! "$year" =~ ^20[0-9]{2}$ ]]; then
+        echo "year must be a four digit year, got: $year" >&2;
+        exit 1;
+    fi
+
+    if [[ ! "$day" =~ ^([1-9]|1[0-9]|2[0-5])$ ]]; then
+        echo "day must be a number from 1 to 25, got: $day" >&2;
+        exit 1;
+    fi
+
+    local resources_dir="${BASE_DIR}/src/main/resources/y${year}";
+    local target_file="${resources_dir}/Day${day}.txt";
+
+    if [[ -s "$target_file" && "$force" -eq 0 ]]; then
+        echo "Input already saved in ${target_file} (use -f to download again)";
+        return 0;
+    fi
+
+    mkdir -p "$resources_dir";
+
+    # download to a temp file first so a failed forced download
+    # doesn't destroy the input that is already there
+    local tmp_file="${target_file}.tmp";
+    retrieve_input "$year" "$day" "$tmp_file";
+    mv "$tmp_file" "$target_file";
+}
+
 new_day() {
     if [[ "$#" -ne 0 && "$#" -ne 2 ]]; then
         echo "usage: aoc.sh new_day [year day]" >&2;
@@ -106,7 +155,7 @@ new_day() {
     fi
 
     if [[ ! -s "$resources_file" ]]; then
-        retrieve_input $year $day $resources_file
+        get_input "$year" "$day"
     fi
 
     if [[ ! -f $test_file ]]; then
@@ -393,6 +442,7 @@ shift
 case "$command" in
     new_year)       new_year "$@" ;;
     new_day)        new_day "$@" ;;
+    get_input)      get_input "$@" ;;
     get_puzzle)     get_puzzle "$@" ;;
     submit)         submit_answer "$@" ;;
     submit_answer)  submit_answer "$@" ;;
