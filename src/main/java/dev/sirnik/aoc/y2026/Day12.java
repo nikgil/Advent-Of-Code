@@ -1,16 +1,11 @@
 package dev.sirnik.aoc.y2026;
 
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedList;
 import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import dev.sirnik.aoc.Day;
-import dev.sirnik.aoc.utils.grid.Coordinate;
 import dev.sirnik.aoc.utils.grid.Direction;
 
 public class Day12 extends Day {
@@ -105,7 +100,7 @@ public class Day12 extends Day {
     private static class RecursiveRoom {
         private char[][] recurseRooms;
         private char[][] mundaneRoom;
-        private Map<Direction, Map<Direction, Integer>> distances;
+        private Map<Direction, Map<Direction, Long>> distances;
         private char roomName;
 
         RecursiveRoom(
@@ -127,112 +122,6 @@ public class Day12 extends Day {
                     this.recurseRooms[i][j] = recurseRooms[i].charAt(j);
                 }
             }
-
-            populateDistances();
-        }
-
-        public void populateDistances() {
-            int mid = mundaneRoom.length / 2;
-
-            Coordinate[] edges = new Coordinate[] {
-                new Coordinate(
-                    mid,
-                    0
-                ),
-                new Coordinate(
-                    0,
-                    mid
-                ),
-                new Coordinate(
-                    mid,
-                    mundaneRoom.length - 1
-                ),
-                new Coordinate(
-                    mundaneRoom.length - 1,
-                    mid
-                ),
-            };
-
-            for (Coordinate edge : edges) {
-                int len = 0;
-                Direction applicableEdge = getApplicableEdge(edge);
-
-                distances.computeIfAbsent(applicableEdge, k -> new HashMap<>());
-                Set<Coordinate> visited = new HashSet<>();
-                Queue<Coordinate> toVisit = new LinkedList<>();
-                toVisit.offer(edge);
-
-                while (!toVisit.isEmpty()) {
-                    int currentSize = toVisit.size();
-
-                    for (int i = 0; i < currentSize; i++) {
-                        Coordinate c = toVisit.poll();
-                        visited.add(c);
-
-                        Direction edgeLoc = getApplicableEdge(c);
-
-                        if (applicableEdge != edgeLoc
-                            && edgeLoc != Direction.NO_MOVE
-                            && !distances
-                                .get(applicableEdge)
-                                .containsKey(edgeLoc)) {
-                            distances.get(applicableEdge).put(edgeLoc, len);
-                        }
-
-                        for (Direction dir : Direction.values()) {
-                            int[] vector = Direction.directionTo2DVector(dir);
-                            Coordinate next = c
-                                .relativeCoordinate(vector[0], vector[1]);
-
-                            if (canVisit(next, visited)) {
-                                toVisit.offer(next);
-                            }
-                        }
-                    }
-
-                    ++len;
-                }
-            }
-        }
-
-        private boolean canVisit(
-            Coordinate c,
-            Set<Coordinate> visited
-        ) {
-            if (visited.contains(c)) {
-                return false;
-            }
-
-            if (c.x() < 0 || c.x() >= mundaneRoom.length) {
-                return false;
-            }
-
-            if (c.y() < 0
-                || c.y() >= mundaneRoom.length) {
-                return false;
-            }
-
-            return mundaneRoom[c.y()][c.x()] == '.';
-        }
-
-        private Direction getApplicableEdge(Coordinate c) {
-            if (c.x() == 0) {
-                return Direction.LEFT;
-            }
-
-            if (c.x() == mundaneRoom.length - 1) {
-                return Direction.RIGHT;
-            }
-
-            if (c.y() == 0) {
-                return Direction.UP;
-            }
-
-            if (c.y() == mundaneRoom.length - 1) {
-                return Direction.DOWN;
-            }
-
-            return Direction.NO_MOVE;
         }
     }
 }
