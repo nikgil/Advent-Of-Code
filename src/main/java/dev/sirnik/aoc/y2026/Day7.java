@@ -1,9 +1,11 @@
 package dev.sirnik.aoc.y2026;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -167,39 +169,33 @@ public class Day7 extends Day {
 
     @Override
     public void solvePart2(String[] input) {
-        Map<String, Coordinate> grid = new HashMap<>();
-
-        Map<String, Set<String>> dependees = new HashMap<>();
-        Map<String, Integer> dependants = new HashMap<>();
-        Map<String, Set<Instruction>> instructions = new HashMap<>();
-        Queue<Instruction> queue = new LinkedList<>();
+        Set<String> keys = new HashSet<>();
+        List<Equation> equations = new ArrayList<>();
 
         for (String s : input) {
             Matcher absMatcher = absolute.matcher(s);
+            Matcher relMatcher = relative.matcher(s);
+            Matcher betMatcher = between.matcher(s);
 
             if (absMatcher.matches()) {
                 String name = absMatcher.group("target");
                 String[] locString = absMatcher.group("location").split(",");
-                int x = Integer.parseInt(locString[0]);
-                int y = Integer.parseInt(locString[1]);
+                long x = Long.parseLong(locString[0]);
+                long y = Long.parseLong(locString[1]);
 
-                Instruction instruction = new Instruction(
-                    name,
-                    x,
-                    y,
-                    null,
-                    null
-                );
+                equations
+                    .add(
+                        new Equation(
+                            Map.of(name, 1.0),
+                            x,
+                            y,
+                            false
+                        )
+                    );
 
-                dependees.computeIfAbsent(name, k -> new HashSet<>());
-                dependants.computeIfAbsent(name, k -> 0);
-                Set<Instruction> set = instructions
-                    .computeIfAbsent(name, k -> new HashSet<>());
-                set.add(instruction);
+                keys.add(name);
                 continue;
             }
-
-            Matcher relMatcher = relative.matcher(s);
 
             if (relMatcher.matches()) {
                 String name = relMatcher.group("target");
@@ -213,114 +209,159 @@ public class Day7 extends Day {
                     ? Integer.parseInt(locString[1].substring(1))
                     : Integer.parseInt(locString[1]);
 
-                Instruction instruction = new Instruction(
-                    name,
-                    x,
-                    y,
-                    target,
-                    null
-                );
+                equations
+                    .add(
+                        new Equation(
+                            Map.of(name, 1.0, target, -1.0),
+                            x,
+                            y,
+                            false
+                        )
+                    );
 
-                dependants.put(name, dependants.getOrDefault(name, 0) + 1);
-                Set<String> set = dependees
-                    .computeIfAbsent(target, k -> new HashSet<>());
-                set.add(name);
-
-                Set<Instruction> iSet = instructions
-                    .computeIfAbsent(name, k -> new HashSet<>());
-                iSet.add(instruction);
+                keys.add(name);
+                keys.add(target);
                 continue;
             }
-
-            Matcher betMatcher = between.matcher(s);
 
             if (betMatcher.matches()) {
                 String name = betMatcher.group("target");
                 String target1 = betMatcher.group("relative1");
                 String target2 = betMatcher.group("relative2");
 
-                Instruction instruction = new Instruction(
-                    name,
-                    -1,
-                    -1,
-                    target1,
-                    target2
-                );
+                equations
+                    .add(
+                        new Equation(
+                            Map.of(name, 2.0, target1, -1.0, target2, -1.0),
+                            0L,
+                            0L,
+                            false
+                        )
+                    );
 
-                dependants.put(name, dependants.getOrDefault(name, 0) + 2);
+                keys.add(name);
+                keys.add(target1);
+                keys.add(target2);
+            }
+        }
 
-                Set<String> set1 = dependees
-                    .computeIfAbsent(target1, k -> new HashSet<>());
-                Set<String> set2 = dependees
-                    .computeIfAbsent(target2, k -> new HashSet<>());
+        for (String s : keys) {
+            List<Equation> eq = new ArrayList<>();
+            Equation target = null;
 
-                set1.add(name);
-                set2.add(name);
-                Set<Instruction> set = instructions
-                    .computeIfAbsent(name, k -> new HashSet<>());
-                set.add(instruction);
+            for (Equation equation : equations) {
+                // found a value with entry
+                if (equation.values().getOrDefault(s, 0.0) != 0.0
+                    && !equation.usedAsPivot()) {
+                    target = equation;
+                    break;
+                }
+            }
+
+            if (target == null) {
                 continue;
             }
 
-            // In theory should not hit this
+            Equation normalised = target.normalise(s);
+            eq.add(normalised);
+
+            for (Equation equation : equations) {
+                if (equation.equals(target)) {
+                    continue;
+                }
+
+                eq.add(equation.applyClearance(normalised, s));
+            }
+
+            equations = eq;
         }
 
-        for (Map.Entry<String, Integer> dependant : dependants.entrySet()) {
-            if (dependant.getValue() == 0) {
-                Set<Instruction> set = instructions.remove(dependant.getKey());
+        for (Equation equation : equations) {
+            String normalisedKey = equation.getKeyIfNormalised();
 
-                for (Instruction i : set) {
-                    queue.offer(i);
-                }
+            if (normalisedKey == null) {
+                continue;
+            }
+
+            if (normalisedKey.equals("X")) {
+                System.out.println(equation.x() + "," + equation.y());
+                return;
             }
         }
+        System.out.println("NOT FOUND (somehow)");
+    }
 
-        while (!queue.isEmpty()) {
-            Instruction polled = queue.poll();
-            polled.performAction(grid);
+    private static record Equation(
+        Map<String, Double> values,
+        double x,
+        double y,
+        boolean usedAsPivot
+    ) {
+        // normalise to key = 1
+        Equation normalise(String key) {
+            Double d = values.getOrDefault(key, 0.0);
 
-            for (String dependee : dependees
-                .getOrDefault(polled.name(), Collections.emptySet())) {
-                dependants.put(dependee, dependants.get(dependee) - 1);
+            // we can't do this
+            if (d == 0.0) {
+                return this;
+            }
 
-                if (dependants.get(dependee) == 0) {
-                    Set<Instruction> set = instructions.remove(dependee);
+            Map<String, Double> newValues = new HashMap<>();
+            for (Map.Entry<String, Double> other : values.entrySet()) {
+                newValues.put(other.getKey(), other.getValue() / d);
+            }
 
-                    for (Instruction i : set) {
-                        queue.offer(i);
+            return new Equation(
+                newValues,
+                x / d,
+                y / d,
+                true
+            );
+        }
+
+        Equation applyClearance(
+            Equation other,
+            String key
+        ) {
+            Double val = values.get(key);
+
+            if (val == null) {
+                return this;
+            }
+
+            Map<String, Double> newValues = new HashMap<>(values);
+
+            for (Map.Entry<String, Double> parentKey : other.values
+                .entrySet()) {
+                Double curVal = newValues.getOrDefault(parentKey.getKey(), 0.0);
+                curVal -= (val * parentKey.getValue());
+
+                newValues.put(parentKey.getKey(), curVal);
+            }
+
+            return new Equation(
+                newValues,
+                x - (other.x * val),
+                y - (other.y * val),
+                usedAsPivot
+            );
+        }
+
+        String getKeyIfNormalised() {
+            String key = null;
+
+            for (Map.Entry<String, Double> e : values.entrySet()) {
+                if (e.getValue() != 0.0) {
+                    if (key != null) {
+                        return null; // not normalised
                     }
-                    dependants.remove(dependee);
+
+                    key = e.getKey();
                 }
             }
 
-            dependees.remove(polled.name());
+            return key;
         }
-
-        for (Set<Instruction> iSet : instructions.values()) {
-            for (Instruction i : iSet) {
-                queue.offer(i);
-            }
-        }
-
-        boolean hasPerformedIteration = true;
-
-        while (hasPerformedIteration) {
-            hasPerformedIteration = false;
-            int len = queue.size();
-
-            for (int i = 0; i < len; i++) {
-                Instruction instruction = queue.poll();
-
-                if (instruction.performAction(grid)
-                    || instruction.performInverse(grid)) {
-                    hasPerformedIteration = true;
-                } else {
-                    queue.offer(instruction);
-                }
-            }
-        }
-
-        System.out.println(grid.get("X"));
     }
 
     private static record Instruction(
@@ -360,95 +401,6 @@ public class Day7 extends Day {
             Coordinate newCoordinate = c1
                 .relativeCoordinate(dist[0] / 2, dist[1] / 2);
             grid.insert(name, newCoordinate.x(), newCoordinate.y());
-            return true;
-        }
-
-        public boolean performAction(Map<String, Coordinate> grid) {
-            if (relative1 == null && relative2 == null) {
-                grid
-                    .put(
-                        name, new Coordinate(
-                            x,
-                            y
-                        )
-                    );
-                return true;
-            }
-
-            if (relative2 == null) {
-                Coordinate c = grid.get(relative1);
-                if (c == null) {
-                    return false;
-                }
-                Coordinate newCoordinate = c.relativeCoordinate(x, y);
-
-                grid.put(name, newCoordinate);
-                return true;
-            }
-
-            Coordinate c1 = grid.get(relative1);
-            Coordinate c2 = grid.get(relative2);
-
-            if (c1 == null || c2 == null) {
-                return false;
-            }
-
-            int[] dist = c1.getDistance(c2);
-
-            Coordinate newCoordinate = c1
-                .relativeCoordinate(dist[0] / 2, dist[1] / 2);
-            grid.put(name, newCoordinate);
-            return true;
-        }
-
-        public boolean performInverse(Map<String, Coordinate> grid) {
-            if (grid.get(name) == null) {
-                return false;
-            }
-
-            if (relative1 == null) {
-                return false;
-            }
-
-            if (relative2 == null) {
-                if (grid.get(relative1) != null) {
-                    return false;
-                }
-
-                Coordinate newCoordinate = grid
-                    .get(name)
-                    .relativeCoordinate(-x, -y);
-
-                grid.put(relative1, newCoordinate);
-                return true;
-            }
-
-            Coordinate c1 = grid.get(relative1);
-            Coordinate c2 = grid.get(relative2);
-
-            if (c1 == null && c2 != null) {
-                int[] delta = grid.get(name).getDistance(c2);
-                Coordinate newC1 = grid
-                    .get(name)
-                    .relativeCoordinate(-delta[0], -delta[1]);
-
-                grid.put(relative1, newC1);
-                return true;
-            } else if (c1 != null && c2 == null) {
-                int[] delta = grid.get(name).getDistance(c1);
-                Coordinate newC2 = grid
-                    .get(name)
-                    .relativeCoordinate(-delta[0], -delta[1]);
-
-                grid.put(relative1, newC2);
-                return true;
-            }
-
-            // case 2 - if there is a relationship between relative1 and
-            // relative2 then use that e.g if r1 +2,-4 from r2 and
-            // this is a midpoint at 5,5 then r1 if +1, -2 from here and r2 is
-            // -1, +2 from here
-
             return true;
         }
     }
