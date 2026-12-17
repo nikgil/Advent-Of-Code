@@ -1,10 +1,13 @@
 package dev.sirnik.aoc.y2026;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -16,20 +19,35 @@ import dev.sirnik.aoc.utils.grid.Direction;
 
 public class Day12 extends Day {
 
+    private static final char ROOT_ROOM = 'T';
+    private static final int EXPANSIONS = 8;
+
     public Day12() {
         super(12);
     }
 
     @Override
     public void solvePart1(String[] input) {
-        Map<Character, RecursiveRoom> map = createMap(input);
+        Map<Character, RecursiveRoom> rooms = createMap(input);
 
-        System.out.println(map);
+        // Level 0: every room as a plain mundane room
+        Map<Character, Map<Direction, Map<Direction, Long>>> tables = baseZeroTables(
+            rooms
+        );
+
+        for (int i = 0; i < EXPANSIONS; i++) {
+            tables = nextLevel(rooms, tables);
+        }
+
+        System.out
+            .println(
+                shortestAcrossGrid(rooms.get(ROOT_ROOM).recurseRooms, tables)
+            );
     }
 
     @Override
     public void solvePart2(String[] input) {
-        // TODO
+        // there is no part here :)
     }
 
     private Map<Character, RecursiveRoom> createMap(String[] input) {
@@ -84,6 +102,286 @@ public class Day12 extends Day {
         }
 
         return map;
+    }
+
+    private Map<Character, Map<Direction, Map<Direction, Long>>> baseZeroTables(
+        Map<Character, RecursiveRoom> rooms
+    ) {
+        Map<Character, Map<Direction, Map<Direction, Long>>> tables = new HashMap<>();
+
+        for (Map.Entry<Character, RecursiveRoom> room : rooms.entrySet()) {
+            tables.put(room.getKey(), room.getValue().distancesAtBaseZero);
+        }
+
+        return tables;
+    }
+
+    private Map<Character, Map<Direction, Map<Direction, Long>>> nextLevel(
+        Map<Character, RecursiveRoom> rooms,
+        Map<Character, Map<Direction, Map<Direction, Long>>> tables
+    ) {
+        Map<Character, Map<Direction, Map<Direction, Long>>> next = new HashMap<>();
+
+        for (Map.Entry<Character, RecursiveRoom> room : rooms.entrySet()) {
+            char[][] names = room.getValue().recurseRooms;
+            int middle = names.length / 2;
+            Map<Direction, Map<Direction, Long>> table = new HashMap<>();
+
+            for (Direction side : SIDES) {
+                table.put(side, new HashMap<>());
+            }
+
+            for (Map.Entry<Opening, Map<Opening, Long>> from : openingDistances(
+                names, tables
+            ).entrySet()) {
+                for (Map.Entry<Opening, Long> to : from.getValue().entrySet()) {
+                    if (from.getKey().equals(to.getKey())) {
+                        continue;
+                    }
+
+                    if (from.getKey().pos() != middle
+                        || to.getKey().pos() != middle) {
+                        throw new IllegalStateException(
+                            "Room " + room.getKey() + ": " + from.getKey()
+                                + " connects to " + to.getKey()
+                                + ", so a 4x4 table is not enough"
+                        );
+                    }
+
+                    table
+                        .get(from.getKey().side())
+                        .put(to.getKey().side(), to.getValue());
+                }
+            }
+
+            next.put(room.getKey(), table);
+        }
+
+        return next;
+    }
+
+    private long shortestAcrossGrid(
+        char[][] names,
+        Map<Character, Map<Direction, Map<Direction, Long>>> tables
+    ) {
+        int n = names.length;
+        List<Node> starts = new ArrayList<>();
+
+        for (int pos = 0; pos < n; pos++) {
+            starts
+                .add(
+                    openingToNode(
+                        new Opening(
+                            Direction.LEFT,
+                            pos
+                        ), n
+                    )
+                );
+        }
+
+        Map<Node, Long> best = distancesFrom(starts, names, tables);
+        long answer = -1;
+
+        for (int pos = 0; pos < n; pos++) {
+            Long dist = best
+                .get(
+                    openingToNode(
+                        new Opening(
+                            Direction.RIGHT,
+                            pos
+                        ), n
+                    )
+                );
+
+            if (dist != null && (answer < 0 || dist < answer)) {
+                answer = dist;
+            }
+        }
+
+        return answer;
+    }
+
+    private Map<Opening, Map<Opening, Long>> openingDistances(
+        char[][] names,
+        Map<Character, Map<Direction, Map<Direction, Long>>> tables
+    ) {
+        int n = names.length;
+        Map<Opening, Map<Opening, Long>> table = new HashMap<>();
+
+        for (Direction side : SIDES) {
+            for (int pos = 0; pos < n; pos++) {
+                Opening from = new Opening(
+                    side,
+                    pos
+                );
+                Map<Node, Long> best = distancesFrom(
+                    List.of(openingToNode(from, n)), names, tables
+                );
+                Map<Opening, Long> reachable = new HashMap<>();
+
+                for (Map.Entry<Node, Long> entry : best.entrySet()) {
+                    Opening to = nodeToOpening(entry.getKey(), n);
+
+                    if (to != null) {
+                        reachable.put(to, entry.getValue());
+                    }
+                }
+
+                table.put(from, reachable);
+            }
+        }
+
+        return table;
+    }
+
+    private Map<Node, Long> distancesFrom(
+        List<Node> starts,
+        char[][] names,
+        Map<Character, Map<Direction, Map<Direction, Long>>> tables
+    ) {
+        int n = names.length;
+        Map<Node, Long> best = new HashMap<>();
+        PriorityQueue<NodeAtDistance> queue = new PriorityQueue<>(
+            Comparator.comparingLong(NodeAtDistance::dist)
+        );
+
+        for (Node start : starts) {
+            best.put(start, 0L);
+            queue
+                .offer(
+                    new NodeAtDistance(
+                        start,
+                        0L
+                    )
+                );
+        }
+
+        while (!queue.isEmpty()) {
+            NodeAtDistance current = queue.poll();
+            Node node = current.node();
+            long dist = current.dist();
+
+            if (dist > best.get(node)) {
+                continue;
+            }
+
+            for (Map.Entry<Direction, Long> exit : tables
+                .get(names[node.row()][node.col()])
+                .get(node.door())
+                .entrySet()) {
+                relax(
+                    new Node(
+                        node.row(),
+                        node.col(),
+                        exit.getKey()
+                    ),
+                    dist + exit.getValue(),
+                    best,
+                    queue
+                );
+            }
+
+            int[] vector = Direction.directionTo2DVector(node.door());
+            int nextRow = node.row() + vector[1];
+            int nextCol = node.col() + vector[0];
+
+            if (nextRow >= 0 && nextRow < n && nextCol >= 0 && nextCol < n) {
+                relax(
+                    new Node(
+                        nextRow,
+                        nextCol,
+                        Direction.getOppositeDirection(node.door())
+                    ),
+                    dist + 1,
+                    best,
+                    queue
+                );
+            }
+        }
+
+        return best;
+    }
+
+    private void relax(
+        Node node,
+        long dist,
+        Map<Node, Long> best,
+        PriorityQueue<NodeAtDistance> queue
+    ) {
+        if (dist < best.getOrDefault(node, Long.MAX_VALUE)) {
+            best.put(node, dist);
+            queue
+                .offer(
+                    new NodeAtDistance(
+                        node,
+                        dist
+                    )
+                );
+        }
+    }
+
+    private Node openingToNode(
+        Opening opening,
+        int n
+    ) {
+        return switch (opening.side()) {
+            case LEFT -> new Node(
+                opening.pos(),
+                0,
+                Direction.LEFT
+            );
+            case RIGHT -> new Node(
+                opening.pos(),
+                n - 1,
+                Direction.RIGHT
+            );
+            case DOWN -> new Node(
+                0,
+                opening.pos(),
+                Direction.DOWN
+            );
+            case UP -> new Node(
+                n - 1,
+                opening.pos(),
+                Direction.UP
+            );
+            default -> throw new IllegalArgumentException(
+                "No such side: " + opening.side()
+            );
+        };
+    }
+
+    private Opening nodeToOpening(
+        Node node,
+        int n
+    ) {
+        return switch (node.door()) {
+            case LEFT -> node.col() == 0
+                ? new Opening(
+                    Direction.LEFT,
+                    node.row()
+                )
+                : null;
+            case RIGHT -> node.col() == n - 1
+                ? new Opening(
+                    Direction.RIGHT,
+                    node.row()
+                )
+                : null;
+            case DOWN -> node.row() == 0
+                ? new Opening(
+                    Direction.DOWN,
+                    node.col()
+                )
+                : null;
+            case UP -> node.row() == n - 1
+                ? new Opening(
+                    Direction.UP,
+                    node.col()
+                )
+                : null;
+            default -> null;
+        };
     }
 
     private int getMapLength(String[] arr) {
@@ -254,6 +552,28 @@ public class Day12 extends Day {
 
             return Direction.NO_MOVE;
         }
+    }
+
+    private static final List<Direction> SIDES = List
+        .of(Direction.LEFT, Direction.RIGHT, Direction.UP, Direction.DOWN);
+
+    private record Opening(
+        Direction side,
+        int pos
+    ) {
+    }
+
+    private record Node(
+        int row,
+        int col,
+        Direction door
+    ) {
+    }
+
+    private record NodeAtDistance(
+        Node node,
+        long dist
+    ) {
     }
 
     private record CoordinateWithEdgeDirection(
